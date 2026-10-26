@@ -26,6 +26,7 @@ const Certificates = lazy(() => import("src/pages/Certificates"));
 const Settings = lazy(() => import("src/pages/Settings"));
 const Users = lazy(() => import("src/pages/Users"));
 const AuditLog = lazy(() => import("src/pages/AuditLog"));
+const Logs = lazy(() => import("src/pages/Logs"));
 const Swagger = lazy(() => import("src/pages/Swagger"));
 
 const loadingPage = (
@@ -83,6 +84,7 @@ function Router() {
 							<Route path="/admin/settings/:tab?" element={<Settings />} />
 							<Route path="/admin/users" element={<Users />} />
 							<Route path="/admin/audit-log" element={<AuditLog />} />
+							<Route path="/admin/logs" element={<Logs />} />
 							<Route path="/swagger" element={<Swagger />} />
 							<Route path="*" element={<ErrorNotFound />} />
 						</Routes>
