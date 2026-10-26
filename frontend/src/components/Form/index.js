@@ -11,4 +11,5 @@ export * from "./NginxConfigField";
 export * from "./NotesField";
 export * from "./SSLCertificateField";
 export * from "./SSLOptionsFields";
+export * from "./TagsField";
 export * from "./UpstreamHostInput";

@@ -5,12 +5,35 @@ import { Alert, Button, HasPermission, LoadingPage } from "src/components";
 import { useProxyHosts, useUpstreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showProxyHostModal } from "src/modals";
+import { baseDomain } from "src/modules/Domain";
 import { forwardSummary } from "src/modules/Forward";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
+const GROUP_STORAGE_KEY = "npmplus.proxyHosts.groupBy";
+const GROUP_MODES = ["group", "domain", "destination", "tag", "none"];
+
+const loadGroupMode = () => {
+	try {
+		const v = localStorage.getItem(GROUP_STORAGE_KEY);
+		if (v === "directory") return "group";
+		return GROUP_MODES.includes(v) ? v : "group";
+	} catch {
+		return "group";
+	}
+};
+
+const groupKeyFns = {
+	group: (item) => item.npmplusGroup ?? "",
+	domain: (item) => baseDomain(item.domainNames?.[0]),
+	destination: (item) => (item.forwardHost ?? "").split("/")[0].toLowerCase(),
+	tag: (item) => item.npmplusTags?.[0] ?? "",
+};
+
 export default function TableWrapper() {
-	const [search, setSearch] = useState("");
+	const [searchText, setSearchText] = useState("");
+	const [groupMode, setGroupMode] = useState(loadGroupMode);
+	const search = searchText.toLowerCase().trim();
 	const [sorting, setSorting] = useState([{ id: "enabled", desc: false }]);
 	const { isFetching, isPending, isError, error, data } = useProxyHosts([
 		"owner",
@@ -21,7 +44,7 @@ export default function TableWrapper() {
 	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("proxy");
 
 	// this can happen if someone deletes the last item while searching
-	if (search !== "" && !data?.length) setSearch("");
+	if (searchText !== "" && !data?.length) setSearchText("");
 
 	if (isPending || upstreamsPending) {
 		return <LoadingPage />;
@@ -51,17 +74,31 @@ export default function TableWrapper() {
 			return (
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
 				forwardSummary(item, upstreams).toLowerCase().includes(search) ||
-				group.includes(search)
+				group.includes(search) ||
+				item.npmplusDescription?.toLowerCase().includes(search) ||
+				item.npmplusTags?.some((tag) => tag.toLowerCase().includes(search))
 			);
 		});
 	}
 
 	const displayedHosts = filtered ?? data ?? [];
-	const groupingActive = displayedHosts.some((item) => item.npmplusGroup);
+	const groupBy = groupMode === "none" ? undefined : groupKeyFns[groupMode];
+	// the group grouping only shows up once at least one host has a group
+	const groupingActive = groupBy && (groupMode !== "group" || displayedHosts.some((item) => item.npmplusGroup));
+
+	const changeGroupMode = (mode) => {
+		setGroupMode(mode);
+		try {
+			localStorage.setItem(GROUP_STORAGE_KEY, mode);
+		} catch {
+			// storage unavailable, the choice just isn't remembered
+		}
+	};
 
 	const sharedTableProps = {
 		upstreams,
 		isFiltered: search,
+		onTagClick: (tag) => setSearchText(tag),
 		isFetching,
 		sorting,
 		onSortingChange: setSorting,
@@ -121,9 +158,26 @@ export default function TableWrapper() {
 											placeholder={intl.formatMessage({ id: "action.search" })}
 											className="form-control"
 											autoComplete="off"
-											onChange={(e) => setSearch(e.target.value.toLowerCase().trim())}
+											value={searchText}
+											onChange={(e) => setSearchText(e.target.value)}
 										/>
 									</div>
+								) : null}
+								{data?.length ? (
+									<select
+										className="form-select form-select-sm w-auto"
+										aria-label={intl.formatMessage({ id: "proxy-hosts.group-by" })}
+										title={intl.formatMessage({ id: "proxy-hosts.group-by" })}
+										value={groupMode}
+										onChange={(e) => changeGroupMode(e.target.value)}
+									>
+										{GROUP_MODES.map((mode) => (
+											<option key={mode} value={mode}>
+												{intl.formatMessage({ id: "proxy-hosts.group-by" })}:{" "}
+												{intl.formatMessage({ id: `proxy-hosts.group-by.${mode}` })}
+											</option>
+										))}
+									</select>
 								) : null}
 								<HasPermission section="proxyHosts" permission="manage" hideError>
 									{data?.length ? (
@@ -142,8 +196,14 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedHosts}
-					groupBy={groupingActive ? (item) => item.npmplusGroup : undefined}
-					renderGroupLabel={(key) => (key === "" ? <T id="proxy-host.no-group" /> : key)}
+					groupBy={groupingActive ? groupBy : undefined}
+					renderGroupLabel={(key) =>
+						key === "" ? (
+							<T id={groupMode === "group" ? "proxy-host.no-group" : "proxy-hosts.group-by.other"} />
+						) : (
+							key
+						)
+					}
 					{...sharedTableProps}
 				/>
 			</div>
