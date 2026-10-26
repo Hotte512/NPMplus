@@ -1,4 +1,4 @@
-import { IconCopy, IconDotsVertical, IconPower, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconDotsVertical, IconFileText, IconPower, IconTrash } from "@tabler/icons-react";
 import {
 	createColumnHelper,
 	createPaginatedRowModel,
@@ -11,6 +11,7 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
+import { Link } from "react-router";
 import {
 	AccessListFormatter,
 	CertificateFormatter,
@@ -230,6 +231,15 @@ export default function Table({
 										data={{ id: info.row.original.id }}
 									/>
 								</span>
+								<HasPermission section="admin" permission="view" hideError>
+									<Link
+										className="dropdown-item"
+										to={`/admin/logs?source=access&host=${info.row.original.id}`}
+									>
+										<IconFileText size={16} />
+										<T id="logs" />
+									</Link>
+								</HasPermission>
 								<button
 									type="button"
 									className="dropdown-item"

@@ -17,6 +17,7 @@ import AuditLog from "src/pages/AuditLog";
 import Certificates from "src/pages/Certificates";
 import Dashboard from "src/pages/Dashboard";
 import Login from "src/pages/Login";
+import Logs from "src/pages/Logs";
 import DeadHosts from "src/pages/Nginx/DeadHosts";
 import ProxyHosts from "src/pages/Nginx/ProxyHosts";
 import RedirectionHosts from "src/pages/Nginx/RedirectionHosts";
@@ -70,6 +71,7 @@ function Router() {
 							<Route path="/admin/settings/:tab?" element={<Settings />} />
 							<Route path="/admin/users" element={<Users />} />
 							<Route path="/admin/audit-log" element={<AuditLog />} />
+							<Route path="/admin/logs" element={<Logs />} />
 							<Route path="/swagger" element={<Swagger />} />
 							<Route path="*" element={<ErrorNotFound />} />
 						</Routes>
