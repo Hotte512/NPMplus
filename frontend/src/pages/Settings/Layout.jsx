@@ -2,8 +2,12 @@ import { Link, useParams } from "react-router";
 import { ErrorNotFound } from "src/components";
 import { T } from "src/locale";
 import DefaultSite from "./DefaultSite";
+import UnifiDns from "./UnifiDns";
 
-const tabs = [{ id: "default-site", label: "settings.default-site", element: <DefaultSite /> }];
+const tabs = [
+	{ id: "default-site", label: "settings.default-site", element: <DefaultSite /> },
+	{ id: "unifi-dns", label: "settings.unifi-dns", element: <UnifiDns /> },
+];
 
 export default function Layout() {
 	// Taken from https://preview.tabler.io/settings.html
