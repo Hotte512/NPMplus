@@ -31,6 +31,7 @@ const fetchProxyHost = (id) => {
 			hstsSubdomains: false,
 			npmplusNoindex: false,
 			npmplusAcmePassthrough: false,
+			npmplusAcmePassthroughPort: 80,
 			npmplusDisableCrowdsecAppsec: false,
 			npmplusProxyResponseBuffering: "on_auto",
 			npmplusDisableProxyRequestBuffering: false,
