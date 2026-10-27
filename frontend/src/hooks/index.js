@@ -21,5 +21,6 @@ export * from "./useStream";
 export * from "./useStreams";
 export * from "./useUpstream";
 export * from "./useUpstreams";
+export * from "./useUnifiDnsStatus";
 export * from "./useUser";
 export * from "./useUsers";

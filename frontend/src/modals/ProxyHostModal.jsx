@@ -1,4 +1,5 @@
 import { IconSettings } from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useMemo, useState } from "react";
@@ -20,8 +21,16 @@ import {
 	showModal,
 	UpstreamHostInput,
 	TagsField,
+	UnifiDnsHostStatus,
 } from "src/components";
-import { useGroupSuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
+import {
+	refreshUnifiDnsStatusSoon,
+	useGroupSuggestions,
+	useProxyHost,
+	useProxyHosts,
+	useSetProxyHost,
+	useUser,
+} from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import {
@@ -52,6 +61,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 		[allProxyHosts],
 	);
 	const { mutateAsync: setProxyHost } = useSetProxyHost();
+	const queryClient = useQueryClient();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -137,6 +147,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 
 		try {
 			await setProxyHost(payload);
+			refreshUnifiDnsStatusSoon(queryClient);
 			showObjectSuccess("proxy-host", "saved");
 			remove();
 		} catch (err) {
@@ -775,6 +786,11 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																		</div>
 																	)}
 																</Field>
+															) : null}
+															{values?.npmplusUnifiDns !== "off" &&
+															id !== "new" &&
+															!isClone ? (
+																<UnifiDnsHostStatus hostId={id} />
 															) : null}
 														</div>
 														<div>
