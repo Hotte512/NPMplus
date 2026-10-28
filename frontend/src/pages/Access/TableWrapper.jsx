@@ -26,7 +26,10 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter(
-			(item) => item.name.toLowerCase().includes(search) || item.npmplusGroup.toLowerCase().includes(search),
+			(item) =>
+				item.name.toLowerCase().includes(search) ||
+				item.npmplusGroup.toLowerCase().includes(search) ||
+				item.npmplusDescription?.toLowerCase().includes(search),
 		);
 	}
 

@@ -4,6 +4,8 @@
 	"access-list.auth-count": "{count} {count, plural, one {User} other {Users}}",
 	"access-list.custom": "Benutzerdefiniert",
 	"access-list.custom.subtitle": "Verwendet einen benutzerdefinierten Zugriffslistentyp",
+	"access-list.description": "Beschreibung",
+	"access-list.description.placeholder": "Optionale Beschreibung, z. B. wofür diese Zugriffsliste gedacht ist",
 	"access-list.geo.allowlist": "Whitelist",
 	"access-list.geo.cgnat": "CGNAT (z. B. Tailscale, NetBird)",
 	"access-list.geo.countries.placeholder": "Länder auswählen...",
