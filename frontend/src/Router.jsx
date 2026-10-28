@@ -15,6 +15,7 @@ import { useHealth } from "src/hooks";
 import Access from "src/pages/Access";
 import AuditLog from "src/pages/AuditLog";
 import Certificates from "src/pages/Certificates";
+import Crowdsec from "src/pages/Crowdsec";
 import Dashboard from "src/pages/Dashboard";
 import Login from "src/pages/Login";
 import Logs from "src/pages/Logs";
@@ -72,6 +73,7 @@ function Router() {
 							<Route path="/admin/users" element={<Users />} />
 							<Route path="/admin/audit-log" element={<AuditLog />} />
 							<Route path="/admin/logs" element={<Logs />} />
+							<Route path="/admin/crowdsec" element={<Crowdsec />} />
 							<Route path="/swagger" element={<Swagger />} />
 							<Route path="*" element={<ErrorNotFound />} />
 						</Routes>
