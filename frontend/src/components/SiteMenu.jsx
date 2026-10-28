@@ -11,6 +11,7 @@ import {
 	IconLock,
 	IconSettings,
 	IconShield,
+	IconShieldX,
 	IconUsers,
 } from "@tabler/icons-react";
 import cn from "clsx";
@@ -105,6 +106,11 @@ const menuGroups = [
 					to: "/admin/logs",
 					icon: IconFileText,
 					label: "logs",
+				},
+				{
+					to: "/admin/crowdsec",
+					icon: IconShieldX,
+					label: "crowdsec",
 				},
 			],
 		},
