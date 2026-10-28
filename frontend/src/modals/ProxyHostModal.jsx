@@ -64,6 +64,8 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const queryClient = useQueryClient();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	// local dns records apply to the whole LAN, the backend only lets admins change them
+	const canEditUnifiDns = Boolean(currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [advVisible, setAdvVisible] = useState(false);
 
@@ -105,7 +107,8 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			npmplusNoindex: data?.npmplusNoindex,
 			npmplusAcmePassthrough: data?.npmplusAcmePassthrough,
 			npmplusAcmePassthroughPort: data?.npmplusAcmePassthroughPort ?? 80,
-			npmplusUnifiDns: data?.npmplusUnifiDns ?? "off",
+			// a clone by a non-admin can not keep the local dns record
+			npmplusUnifiDns: isClone && !canEditUnifiDns ? "off" : (data?.npmplusUnifiDns ?? "off"),
 			npmplusUnifiDnsTarget: data?.npmplusUnifiDnsTarget ?? "",
 			npmplusDisableCrowdsecAppsec: data?.npmplusDisableCrowdsecAppsec,
 			npmplusCrowdsecDisable: data?.npmplusCrowdsecDisable,
@@ -117,7 +120,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			npmplusAuthRequest: data?.npmplusAuthRequest,
 			npmplusAuthRequestUpstream: data?.npmplusAuthRequestUpstream,
 		}),
-		[data, isClone, stripAdminConfig],
+		[data, isClone, stripAdminConfig, canEditUnifiDns],
 	);
 
 	const onSubmit = async (values, { setFieldValue }) => {
@@ -754,6 +757,12 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																	<T id="host.unifi-dns" />
 																	<div className="text-secondary small">
 																		<T id="host.unifi-dns.help" />
+																		{canEditUnifiDns ? null : (
+																			<>
+																				{" "}
+																				<T id="host.unifi-dns.admin-only" />
+																			</>
+																		)}
 																	</div>
 																</span>
 																<span className="col-auto">
@@ -763,6 +772,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																				id="npmplusUnifiDns"
 																				className="form-select"
 																				required
+																				disabled={!canEditUnifiDns}
 																				{...field}
 																			>
 																				<option value="off">
@@ -813,6 +823,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																					className={`form-control form-control-sm ${form.errors.npmplusUnifiDnsTarget ? "is-invalid" : ""}`}
 																					style={{ width: "12rem" }}
 																					placeholder="192.168.1.10"
+																					disabled={!canEditUnifiDns}
 																					{...field}
 																				/>
 																			</span>
