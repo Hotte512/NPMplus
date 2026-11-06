@@ -1,7 +1,6 @@
 import { IconEdit, IconPlus, IconTrash, IconUserCheck } from "@tabler/icons-react";
-import Alert from "react-bootstrap/Alert";
 import { deleteCrowdsecException } from "src/api/backend";
-import { Button, Loading } from "src/components";
+import { Alert, Button, Loading } from "src/components";
 import { useCrowdsecClientIp, useCrowdsecExceptions } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal } from "src/modals";
@@ -100,6 +99,13 @@ export default function Exceptions() {
 								<tr key={e.id}>
 									<td>
 										<code>{e.value}</code>
+										{e.effective === false && (
+											<div>
+												<span className="badge bg-red-lt">
+													<T id="crowdsec.exception.too-large" />
+												</span>
+											</div>
+										)}
 									</td>
 									<td>
 										{e.scope === "global" ? (
