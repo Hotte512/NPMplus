@@ -5,6 +5,12 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 
 ## 2026-12-02
 
+### Neu
+- **Erklärungen zu den Proxy-Host-Optionen:** Neben den Optionen im Proxy-Host-Dialog (Reiter „Details“ und Custom
+  Locations) steht jetzt ein ⓘ-Symbol. Ein Klick darauf erklärt kurz, was die Option bewirkt und wann man sie
+  braucht, z. B. bei fancyindex, X-Frame-Options, Buffering, Komprimierung, CrowdSec oder Auth Request. Texte auf
+  Deutsch und Englisch.
+
 ### Behoben
 - **Zombie-Prozesse mit CrowdSec-Helfer:** Im Container `crowdsec` sammelten sich Zehntausende Zombie-Prozesse
   (rund 35.000 am Tag), bis Docker keine Prozesse mehr starten konnte. Das tägliche Update brach dann mit

@@ -18,6 +18,15 @@ Alle Beispiele verwenden Platzhalter (`example.com`, `192.168.1.x`).
   (volle Uhrzeit als Tooltip über dem Datum).
 - Über **Spalten** lassen sich Besitzer, Ziel, TLS, Zugriff, Status und ID ausblenden (im Browser gespeichert).
 
+## Proxy-Hosts: Erklärungen zu den Optionen
+
+Im Proxy-Host-Dialog steht neben jeder Option im Reiter „Details“ und in den Custom Locations ein ⓘ-Symbol. Ein Klick
+(oder Tippen) öffnet eine kurze Erklärung, was die Option in nginx bewirkt und wann sie sinnvoll ist; ein Klick
+daneben schließt sie wieder. Der Schalter daneben wird dabei nicht umgeschaltet. Erklärt werden noindex,
+ACME-Weiterleitung, CrowdSec-Bouncer und AppSec, Request- und Response-Buffering, Komprimierung durch Upstream,
+fancyindex, lokaler DNS-Eintrag (UniFi), X-Frame-Options, Auth Request und Auth-Request-Upstream. Die Texte gibt es auf
+Deutsch und Englisch, andere Sprachen zeigen die englische Fassung.
+
 ## Proxy-Hosts: ACME-Challenges an das Ziel weiterleiten
 
 Für Dienste, die selbst ein Zertifikat per http-01 anfordern (z. B. Home Assistant, Router-Oberflächen):
