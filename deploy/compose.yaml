@@ -76,6 +76,7 @@ services:
 #    image: docker.io/crowdsecurity/crowdsec:latest
 #    pull_policy: always
 #    network_mode: bridge
+#    init: true # räumt verwaiste Prozesse ab (crowdsec-helper teilt den PID-Namensraum), sonst sammeln sich Zombies
 #    security_opt:
 #      - no-new-privileges:true
 #    ports:

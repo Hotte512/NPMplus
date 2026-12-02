@@ -11,6 +11,13 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   braucht, z. B. bei fancyindex, X-Frame-Options, Buffering, Komprimierung, CrowdSec oder Auth Request. Texte auf
   Deutsch und Englisch.
 
+### Behoben
+- **Zombie-Prozesse mit CrowdSec-Helfer:** Im Container `crowdsec` sammelten sich Zehntausende Zombie-Prozesse
+  (rund 35.000 am Tag), bis Docker keine Prozesse mehr starten konnte. Das tägliche Update brach dann mit
+  `pthread_create failed` ab. Ursache: Busybox-`timeout` im Helfer hinterlässt verwaiste Prozesse, und `crowdsec`
+  räumt sie als PID 1 nicht ab. Der Dienst `crowdsec` läuft jetzt mit `init: true`. Bestehende Installationen: LXC
+  neu starten, dann `install.sh --update`.
+
 ## 2026-11-23
 
 ### Neu
