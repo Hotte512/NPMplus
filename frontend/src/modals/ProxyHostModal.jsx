@@ -12,6 +12,7 @@ import {
 	createUiLocation,
 	DirectoryField,
 	DomainNamesField,
+	InfoPopover,
 	Loading,
 	LocationsFields,
 	NginxConfigField,
@@ -422,6 +423,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.send-noindex" />
+																	<InfoPopover id="host.flags.send-noindex.info" />
 																</span>
 																<span className="col-auto">
 																	<Field name="npmplusNoindex" type="checkbox">
@@ -448,6 +450,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.acme-passthrough" />
+																	<InfoPopover id="host.flags.acme-passthrough.info" />
 																	<div className="text-secondary small">
 																		<T id="host.flags.acme-passthrough.help" />
 																	</div>
@@ -517,6 +520,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.disable-crowdsec" />
+																	<InfoPopover id="host.flags.disable-crowdsec.info" />
 																	<div className="text-secondary small">
 																		<T id="host.flags.disable-crowdsec.help" />
 																	</div>
@@ -549,6 +553,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.disable-crowdsec-appsec" />
+																	<InfoPopover id="host.flags.disable-crowdsec-appsec.info" />
 																</span>
 																<span className="col-auto">
 																	<Field
@@ -587,6 +592,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.disable-request-buffering" />
+																	<InfoPopover id="host.flags.disable-request-buffering.info" />
 																</span>
 																<span className="col-auto">
 																	<Field
@@ -628,6 +634,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.response-buffering" />
+																	<InfoPopover id="host.flags.response-buffering.info" />
 																</span>
 																<span className="col-auto">
 																	<Field name="npmplusProxyResponseBuffering">
@@ -675,6 +682,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.upstream-compression" />
+																	<InfoPopover id="host.flags.upstream-compression.info" />
 																</span>
 																<span className="col-auto">
 																	<Field
@@ -710,6 +718,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.flags.fancyindex" />
+																	<InfoPopover id="host.flags.fancyindex.info" />
 																</span>
 																<span className="col-auto">
 																	<Field name="npmplusFancyindex" type="checkbox">
@@ -740,6 +749,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.unifi-dns" />
+																	<InfoPopover id="host.unifi-dns.info" />
 																	<div className="text-secondary small">
 																		<T id="host.unifi-dns.help" />
 																		{canEditUnifiDns ? null : (
@@ -827,7 +837,10 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																className="row cursor-pointer"
 																htmlFor="npmplusXFrameOptions"
 															>
-																<span className="col">X-Frame-Options</span>
+																<span className="col">
+																	X-Frame-Options
+																	<InfoPopover id="host.x-frame-options.info" />
+																</span>
 																<span className="col-auto">
 																	<Field name="npmplusXFrameOptions">
 																		{({ field }) => (
@@ -858,6 +871,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															>
 																<span className="col">
 																	<T id="host.auth-request" />
+																	<InfoPopover id="host.auth-request.info" />
 																</span>
 																<span className="col-auto">
 																	<Field name="npmplusAuthRequest">
@@ -911,6 +925,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																>
 																	<span className="col">
 																		<T id="host.auth-request-upstream" />
+																		<InfoPopover id="host.auth-request-upstream.info" />
 																	</span>
 																	<span className="col-auto">
 																		<Field
