@@ -14,7 +14,7 @@ import cn from "clsx";
 import { Field, FieldArray, useFormikContext } from "formik";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AccessFields, CodeBlock, UpstreamHostInput } from "src/components";
+import { AccessFields, CodeBlock, InfoPopover, UpstreamHostInput } from "src/components";
 import { useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
@@ -525,6 +525,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.send-noindex" />
+															<InfoPopover id="host.flags.send-noindex.info" />
 														</span>
 														<span className="col-auto">
 															<span className="form-check form-check-single form-switch">
@@ -554,6 +555,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.disable-crowdsec-appsec" />
+															<InfoPopover id="host.flags.disable-crowdsec-appsec.info" />
 														</span>
 														<span className="col-auto">
 															<span className="form-check form-check-single form-switch">
@@ -591,6 +593,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.disable-request-buffering" />
+															<InfoPopover id="host.flags.disable-request-buffering.info" />
 														</span>
 														<span className="col-auto">
 															<span
@@ -630,6 +633,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.response-buffering" />
+															<InfoPopover id="host.flags.response-buffering.info" />
 														</span>
 														<span className="col-auto">
 															<Field
@@ -678,6 +682,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.upstream-compression" />
+															<InfoPopover id="host.flags.upstream-compression.info" />
 														</span>
 														<span className="col-auto">
 															<span className="form-check form-check-single form-switch">
@@ -711,6 +716,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.flags.fancyindex" />
+															<InfoPopover id="host.flags.fancyindex.info" />
 														</span>
 														<span className="col-auto">
 															<span className="form-check form-check-single form-switch">
@@ -739,7 +745,10 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 														className="row cursor-pointer"
 														htmlFor={`npmplusXFrameOptions-${item.uiKey}`}
 													>
-														<span className="col">X-Frame-Options</span>
+														<span className="col">
+															X-Frame-Options
+															<InfoPopover id="host.x-frame-options.info" />
+														</span>
 														<span className="col-auto">
 															<Field name={`${name}.${idx}.npmplusXFrameOptions`}>
 																{({ field }) => (
@@ -766,6 +775,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 													>
 														<span className="col">
 															<T id="host.auth-request" />
+															<InfoPopover id="host.auth-request.info" />
 														</span>
 														<span className="col-auto">
 															<Field name={`${name}.${idx}.npmplusAuthRequest`}>
@@ -810,6 +820,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 														>
 															<span className="col">
 																<T id="host.auth-request-upstream" />
+																<InfoPopover id="host.auth-request-upstream.info" />
 															</span>
 															<span className="col-auto">
 																<Field
