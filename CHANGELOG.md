@@ -3,6 +3,14 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-02
+
+### Neu
+- **Erklärungen zu den Proxy-Host-Optionen:** Neben den Optionen im Proxy-Host-Dialog (Reiter „Details“ und Custom
+  Locations) steht jetzt ein ⓘ-Symbol. Ein Klick darauf erklärt kurz, was die Option bewirkt und wann man sie
+  braucht, z. B. bei fancyindex, X-Frame-Options, Buffering, Komprimierung, CrowdSec oder Auth Request. Texte auf
+  Deutsch und Englisch.
+
 ## 2026-11-23
 
 ### Neu
