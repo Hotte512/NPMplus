@@ -351,6 +351,7 @@ EOF
     image: $CROWDSEC_IMAGE
     pull_policy: always
     network_mode: bridge
+    init: true # räumt verwaiste Prozesse ab (crowdsec-helper teilt den PID-Namensraum), sonst sammeln sich Zombies
     security_opt:
       - no-new-privileges:true
 EOF
@@ -358,7 +359,7 @@ EOF
         print_env crowdsec "TZ=$TZ" "USE_WAL=true" "COLLECTIONS=ZoeyVid/npmplus"
         print_volumes crowdsec '[]' "$CROWDSEC_DATA/conf:/etc/crowdsec" "$CROWDSEC_DATA/data:/var/lib/crowdsec/data" \
             "$NPMPLUS_DATA/nginx/logs:$NPMPLUS_DATA/nginx/logs:ro"
-        print_keys crowdsec container_name restart image pull_policy network_mode security_opt
+        print_keys crowdsec container_name restart image pull_policy network_mode init security_opt
         cat << EOF
 
   # CrowdSec-Helfer: setzt NPMplus-Allowlist und AppSec-Body-Limit um (cscli, SIGHUP an crowdsec), ohne Docker-Socket
