@@ -59,6 +59,10 @@ sondern bei Bedarf:
 1. Feature-Commits auf das neue `upstream/develop` setzen (`git cherry-pick FEATURES_BASE..claude/hotte-features`),
    Konflikte lösen.
 2. Lint (Biome), Schema-Prüfung (`node backend/validate-schema.js`), Frontend-Build, betroffene Funktionen testen.
+   Dafür die Node- und pnpm-Version von Upstream verwenden (Node aus dem `Dockerfile`, pnpm aus
+   `packageManagerDependencies` im `pnpm-lock.yaml`, derzeit Node 26 und pnpm 12); ältere Versionen lesen das
+   Lockfile nicht bzw. scheitern an neuer Syntax. Startfehler zeigt schon das Laden von `backend/app.js` mit
+   anschließendem `migrateUp()` (braucht ein beschreibbares `/data/npmplus`).
 3. `claude/hotte-features` per Force-Push (mit Lease) ersetzen.
 4. `FEATURES_BASE` in `hotte-sync.env` auf den neuen Upstream-Commit setzen und pushen, das startet den Build.
 5. Eintrag im [CHANGELOG](../CHANGELOG.md) unter „Upstream“.

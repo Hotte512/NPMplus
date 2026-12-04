@@ -3,6 +3,19 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-04
+
+### Upstream
+- Auf Upstream-`develop` vom 27.11. (`fad39e17`) nachgezogen, alle eigenen Funktionen übernommen. Der große
+  Upstream-Umbau vom 04.12. (Einstellungen, Locations, Alpine 3.25) folgt später. Wichtige Änderungen:
+  - nginx 1.31.10.
+  - Rotierte Logs werden komprimiert, neue Option `LOGROTATE_MAXSIZE`.
+  - Domains in den Tabellen öffnen nur noch per `https`, wenn der Host ein Zertifikat hat.
+  - OAuth2Proxy: Parameter wie `allowed_groups` pro Host bzw. Location über `$oauth2proxy_query`.
+  - Auth-Request-Anbieter setzen den `Authorization`-Header auch bei gRPC.
+  - DNS-Anbieter Neostrada, Übersetzungen für Portugiesisch (Brasilien) und Aserbaidschanisch.
+  - Schreibweise „CrowdSec“/„AppSec“ in der Oberfläche.
+
 ## 2026-12-02
 
 ### Neu
