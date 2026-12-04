@@ -40,24 +40,44 @@ selten Konflikte haben.
 
 ## Build
 
-Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`:
+Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`, Hilfsskripte in `tools/`:
 
 - Läuft jede Nacht um 01:17 UTC, bei jedem Push auf `claude/hotte-ci` und manuell (Option `force`).
 - **`BASE=pinned`** (Standard): baut `claude/hotte-features` genau so, wie er ist. Unveränderter Code wird
-  übersprungen, außer sonntags (Auffrischen der Basis-Pakete).
-- **`BASE=release`**: setzt die Feature-Commits auf das neueste Upstream-Release. Klappt das nicht, wird ein Issue
-  angelegt und das letzte Image bleibt.
+  übersprungen, außer sonntags (Auffrischen der Basis-Pakete) und wenn das veröffentlichte Image Alpine-Paket-Updates
+  hat (nächtliche Prüfung mit `apk list -u`), damit Sicherheits-Fixes der Pakete innerhalb eines Tages ankommen.
+- **`BASE=release`**: setzt die Feature-Commits mit `tools/hotte-replay.sh` auf das neueste Upstream-Release. Klappt
+  das nicht, wird ein Issue angelegt und das letzte Image bleibt.
+- **Starttest:** Das neue Image startet mit leerem `/data` (`tools/smoke-test.sh`), muss „healthy“ werden, `/api`
+  beantworten und die eigenen Routen laden (`/api/crowdsec/status` usw. antworten ohne Anmeldung mit 401). Erst dann
+  wird es veröffentlicht, sonst bleibt das letzte Image und ein Issue wird angelegt. Lokal:
+  `tools/smoke-test.sh <image>` (Docker nötig; hinter einem TLS-Proxy dessen CA per `SMOKE_DOCKER_ARGS` mitgeben).
 - Ergebnis: `ghcr.io/hotte512/npmplus:hotte-main` und `:hotte-<tree-hash>`. Die Version im Image lautet
   `<basis>-<commit>-hotte`.
 - Geplante Workflows laufen nur auf dem Standard-Branch des Forks, deshalb muss `claude/hotte-ci` Standard bleiben.
 
+### Upstream-Bericht
+
+Der Job `upstream-report` (nachts und manuell) pflegt das Issue „Hotte: Upstream-Bericht“ (`tools/hotte-probe.sh`):
+
+- neue Upstream-Commits, die in `claude/hotte-features` fehlen (inhaltsgleiche zählen als vorhanden), getrennt nach
+  **sicherheitsrelevant** (Stichworte wie auth, token, oidc, xss, inject, tls), Versions-Updates und Übrigem;
+- ob sich die Feature-Commits ohne Konflikt auf das aktuelle `develop` setzen lassen, sonst den ersten Konflikt;
+- ob das neueste Release die Basis enthält, also `BASE=release` möglich ist.
+
+Kommen neue sicherheitsrelevante Commits dazu, schreibt der Job einen Kommentar (Benachrichtigung). Ist alles
+übernommen, schließt er das Issue. Die Stichwortsuche ist bewusst breit: Treffer prüfen, nicht blind übernehmen.
+
 ## Upstream übernehmen
 
 Upstream `develop` wird regelmäßig neu geschrieben (Force-Push). Deshalb wird nicht automatisch nachgezogen,
-sondern bei Bedarf:
+sondern bei Bedarf, angestoßen durch den Upstream-Bericht:
 
-1. Feature-Commits auf das neue `upstream/develop` setzen (`git cherry-pick FEATURES_BASE..claude/hotte-features`),
-   Konflikte lösen.
+1. Feature-Commits auf das neue `upstream/develop` setzen:
+   `tools/hotte-replay.sh <FEATURES_BASE> origin/claude/hotte-features upstream/develop` (im Feature-Checkout, mit
+   Remote `upstream`). Das Skript führt die Übersetzungsdateien schlüsselweise zusammen
+   (`tools/merge-translations.py`) und überspringt schon enthaltene Commits. Bei einem Konflikt bleibt es stehen:
+   lösen, `git cherry-pick --continue`, dann mit dem gelösten Commit als Basis erneut aufrufen.
 2. Lint (Biome), Schema-Prüfung (`node backend/validate-schema.js`), Frontend-Build, betroffene Funktionen testen.
    Dafür die Node- und pnpm-Version von Upstream verwenden (Node aus dem `Dockerfile`, pnpm aus
    `packageManagerDependencies` im `pnpm-lock.yaml`, derzeit Node 26 und pnpm 12); ältere Versionen lesen das
@@ -67,16 +87,26 @@ sondern bei Bedarf:
 4. `FEATURES_BASE` in `hotte-sync.env` auf den neuen Upstream-Commit setzen und pushen, das startet den Build.
 5. Eintrag im [CHANGELOG](../CHANGELOG.md) unter „Upstream“.
 
-## Warum nicht auf dem Upstream-Release?
+### Sicherheits-Fixes vorziehen
+
+Passt ein großer Upstream-Umbau noch nicht, sicherheitsrelevante Commits einzeln übernehmen:
+`git cherry-pick -x <commit>` oben auf `claude/hotte-features`, prüfen wie in Schritt 2, normal pushen (kein
+Force-Push nötig). `FEATURES_BASE` bleibt. Beim nächsten vollständigen Übernehmen erkennt `hotte-replay.sh` die
+Commits als schon enthalten und überspringt sie. Bringt ein solcher Commit eine Migration mit, läuft sie früher als
+die älteren Upstream-Migrationen; knex führt die fehlenden später trotzdem aus.
+
+## Release-Channel
 
 Die Upstream-Releases (zuletzt `2026-11-18-r1`) entstehen noch aus der alten Linie: `2026-07-15-r1` plus einzelne
 nginx-Updates. `develop` ist seitdem mehrere hundert Commits weiter (neue Fassung mit geänderten Tabellen und
-Spaltennamen), die Features passen nur darauf. Vor einem Wechsel auf `BASE=release` prüfen, ob das neueste Release
-`FEATURES_BASE` enthält:
+Spaltennamen), die Features passen nur darauf. Sobald Upstream Releases aus dem neuen `develop` erstellt, meldet das
+der Upstream-Bericht. Dann:
 
-```bash
-git merge-base --is-ancestor <FEATURES_BASE> <release-tag> && echo passt
-```
+1. Features mit `tools/hotte-replay.sh` auf das Release setzen und wie oben prüfen.
+2. `claude/hotte-features` und `FEATURES_BASE` auf das Release setzen, `BASE=release` in `hotte-sync.env`.
+
+Danach setzt der Build die Features bei jedem neuen Release selbst um und meldet Konflikte per Issue. Upstream-Fixes
+kommen dann gebündelt mit den Releases; dringende Sicherheits-Fixes aus `develop` weiterhin wie oben vorziehen.
 
 ## Regeln für dieses öffentliche Repository
 
