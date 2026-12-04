@@ -58,26 +58,16 @@ jobs:
             git remote add upstream "https://github.com/$UPSTREAM"
             release="$(gh release view --repo "$UPSTREAM" --json tagName -q .tagName)"
             git fetch -q --no-tags upstream "+refs/tags/$release:refs/tags/$release"
-            mapfile -t commits < <(git rev-list --reverse "$FEATURES_BASE..HEAD")
-            echo "replaying ${#commits[@]} commits from $FEATURES_BRANCH onto release $release"
-            git checkout -q --detach "refs/tags/$release"
-            for c in "${commits[@]}"; do
-              git cherry-pick "$c" > /dev/null 2>&1 && continue
-              # already contained in the base: nothing staged and no conflicts
-              if [ -z "$(git diff --name-only --diff-filter=U)" ] && git diff --cached --quiet; then
-                git cherry-pick --skip
-                continue
-              fi
-              echo "::warning::$(git log -1 --format='%h %s' "$c") does not apply on release $release"
-              git cherry-pick --abort
+            if ! REPLAY_ABORT=1 REPLAY_REPORT="$RUNNER_TEMP/conflict" "$GITHUB_WORKSPACE/ci/tools/hotte-replay.sh" "$FEATURES_BASE" HEAD "refs/tags/$release"; then
+              echo "::warning::features do not apply on release $release"
               title="Hotte sync: features do not apply on $release"
               if [ "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"Hotte sync\" in:title" --json number -q length)" = "0" ]; then
                 gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
-                  --body "The build could not replay \`$FEATURES_BRANCH\` onto \`$release\` of $UPSTREAM. The last image stays in place. Rebase \`$FEATURES_BRANCH\` onto the release and update FEATURES_BASE in hotte-sync.env. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+                  --body "The build could not replay \`$FEATURES_BRANCH\` onto \`$release\` of $UPSTREAM. The last image stays in place. Rebase \`$FEATURES_BRANCH\` onto the release and update FEATURES_BASE in hotte-sync.env. Conflict: $(head -n1 "$RUNNER_TEMP/conflict" 2> /dev/null). Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
                   || echo "::warning::could not open an issue (issues disabled?)"
               fi
               exit 1
-            done
+            fi
             label="$release"
           else
             # pinned: build the feature branch exactly as it is, upstream updates are rebased into it on purpose
@@ -90,6 +80,15 @@ jobs:
           skip=false
           if [ "$FORCE" != "true" ] && docker manifest inspect "$image:hotte-$tree" > /dev/null 2>&1; then
             skip=true
+            # unveränderter Code: trotzdem neu bauen, wenn das veröffentlichte Image Paket-Updates hat (Sicherheits-Fixes
+            # von Alpine kommen so innerhalb eines Tages statt erst mit dem Wochen-Build)
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              upgradable="$(docker run --rm --pull always --entrypoint sh "$image:hotte-main" -c 'apk -U --no-cache list -u 2> /dev/null | grep -c "upgradable from"' || true)"
+              if [ "${upgradable:-0}" -gt 0 ] 2> /dev/null; then
+                echo "$upgradable alpine packages have updates, rebuilding"
+                skip=false
+              fi
+            fi
           fi
 
           version="$label-$(git rev-parse --short HEAD)-hotte"
@@ -112,7 +111,100 @@ jobs:
         if: ${{ steps.assemble.outputs.skip != 'true' }}
         with:
           context: src
-          push: true
-          tags: ${{ steps.assemble.outputs.tags }}
+          load: true
+          push: false
+          tags: npmplus-hotte:test
           build-args: |
             FLAGS=-march=x86-64-v2 -mtune=generic -fcf-protection=full
+      - name: smoke test
+        if: ${{ steps.assemble.outputs.skip != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! ci/tools/smoke-test.sh npmplus-hotte:test; then
+            title="Hotte sync: image failed the smoke test"
+            if [ "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q length)" = "0" ]; then
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+                --body "The new image did not start or its API did not answer, it was not published and the last image stays in place. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+                || echo "::warning::could not open an issue (issues disabled?)"
+            fi
+            exit 1
+          fi
+      - name: publish
+        if: ${{ steps.assemble.outputs.skip != 'true' }}
+        env:
+          TAGS: ${{ steps.assemble.outputs.tags }}
+        run: |
+          set -euo pipefail
+          for tag in ${TAGS//,/ }; do
+            docker tag npmplus-hotte:test "$tag"
+            docker push -q "$tag"
+          done
+
+  # Nächtlicher Upstream-Bericht: neue (sicherheitsrelevante) Upstream-Commits, Konflikte, Release-Channel
+  upstream-report:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository_owner != 'ZoeyVid' && github.event_name != 'push' }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ci
+      - name: load config
+        run: grep -E '^[A-Z_]+=' ci/hotte-sync.env >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.FEATURES_BRANCH }}
+          path: src
+          fetch-depth: 0
+      - name: probe
+        id: probe
+        working-directory: src
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin "+refs/heads/$FEATURES_BRANCH:refs/remotes/origin/$FEATURES_BRANCH"
+          git remote add upstream "https://github.com/$UPSTREAM"
+          git fetch -q --tags upstream develop
+          "$GITHUB_WORKSPACE/ci/tools/hotte-probe.sh" "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_COUNT: ${{ steps.probe.outputs.new_count }}
+          REPLAY_OK: ${{ steps.probe.outputs.replay_ok }}
+          SECURITY: ${{ steps.probe.outputs.security }}
+        run: |
+          set -euo pipefail
+          title="Hotte: Upstream-Bericht"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q '.[0].number // empty')"
+          if [ "$NEW_COUNT" = "0" ] && [ "$REPLAY_OK" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Alle Upstream-Änderungen sind übernommen."
+            fi
+            exit 0
+          fi
+          body="$RUNNER_TEMP/body.md"
+          {
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "Wird jede Nacht aktualisiert. Ablauf zum Übernehmen: docs/development.md › Upstream übernehmen."
+            echo "<!-- security: $(echo "$SECURITY" | tr '\n' ' ') -->"
+          } > "$body"
+          if [ -z "$number" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+            exit 0
+          fi
+          known="$(gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body -q .body | sed -n 's/.*<!-- security: \(.*\) -->.*/\1/p')"
+          gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          added=""
+          for c in $SECURITY; do
+            case " $known " in *" $c "*) ;; *) added="$added- \`$(echo "$c" | cut -c1-9)\`"$'\n' ;; esac
+          done
+          if [ -n "$added" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
+              --body "Neue sicherheitsrelevante Upstream-Commits:"$'\n\n'"$added"$'\n'"Details im Bericht oben."
+          fi
