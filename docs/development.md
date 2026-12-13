@@ -63,10 +63,12 @@ Der Job `upstream-report` (nachts und manuell) pflegt das Issue „Hotte: Upstre
 - neue Upstream-Commits, die in `claude/hotte-features` fehlen (inhaltsgleiche zählen als vorhanden), getrennt nach
   **sicherheitsrelevant** (Stichworte wie auth, token, oidc, xss, inject, tls), Versions-Updates und Übrigem;
 - ob sich die Feature-Commits ohne Konflikt auf das aktuelle `develop` setzen lassen, sonst den ersten Konflikt;
-- ob das neueste Release die Basis enthält, also `BASE=release` möglich ist.
+- ob das neueste Release (Tag `JJJJ-MM-TT-rN`) die Basis enthält, also `BASE=release` möglich ist;
+- ob nach dem neuesten Release eine Beta (Tag `JJJJ-MM-TT-bN`) aus der neuen Linie erschienen ist, d. h. ihr fehlt
+  weniger als die Hälfte der Basis-Commits, die dem Release fehlen. Bisher folgte das Release etwa eine Woche später.
 
-Kommen neue sicherheitsrelevante Commits dazu, schreibt der Job einen Kommentar (Benachrichtigung). Ist alles
-übernommen, schließt er das Issue. Die Stichwortsuche ist bewusst breit: Treffer prüfen, nicht blind übernehmen.
+Kommen neue sicherheitsrelevante Commits, eine solche Beta oder ein passendes Release dazu, schreibt der Job einen
+Kommentar (Benachrichtigung). Ist alles übernommen und gibt es nichts zu melden, schließt er das Issue. Die Stichwortsuche ist bewusst breit: Treffer prüfen, nicht blind übernehmen.
 
 ## Upstream übernehmen
 
@@ -97,9 +99,9 @@ die älteren Upstream-Migrationen; knex führt die fehlenden später trotzdem au
 
 ## Release-Channel
 
-Die Upstream-Releases (zuletzt `2026-11-18-r1`) entstehen noch aus der alten Linie: `2026-07-15-r1` plus einzelne
+Die Upstream-Releases (zuletzt `2026-12-09-r2`) entstehen noch aus der alten Linie: `2026-07-15-r1` plus einzelne
 nginx-Updates. `develop` ist seitdem mehrere hundert Commits weiter (neue Fassung mit geänderten Tabellen und
-Spaltennamen), die Features passen nur darauf. Sobald Upstream Releases aus dem neuen `develop` erstellt, meldet das
+Spaltennamen), die Features passen nur darauf. Sobald Upstream Betas oder Releases aus dem neuen `develop` erstellt, meldet das
 der Upstream-Bericht. Dann:
 
 1. Features mit `tools/hotte-replay.sh` auf das Release setzen und wie oben prüfen.
