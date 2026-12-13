@@ -28,10 +28,11 @@ export default () => {
 			payload.jti = crypto.randomBytes(12).toString("base64url");
 			secretKey ??= crypto.createSecretKey(getSecretKey(), "base64url");
 
+			const iat = Math.floor(Date.now() / 1000);
 			const token = await new SignJWT(payload)
 				.setProtectedHeader({ alg: ALGO })
-				.setIssuedAt()
-				.setExpirationTime(expiresIn)
+				.setIssuedAt(iat)
+				.setExpirationTime(iat + expiresIn)
 				.sign(secretKey);
 			return { token, expires: new Date(decodeJwt(token).exp * 1000).toISOString() };
 		},
@@ -80,6 +81,11 @@ export default () => {
 
 		getJti: () => tokenData.jti,
 
-		getLifetime: () => tokenData.exp - tokenData.iat,
+		/**
+		 * Was this token created with a custom expires_in
+		 *
+		 * @returns {Boolean}
+		 */
+		hasCustomExpiry: () => tokenData.exp - tokenData.iat > 3601,
 	};
 };

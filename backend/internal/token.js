@@ -53,6 +53,10 @@ export default {
 			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
 		}
 
+		if (data.expires_in > process.env.TOKEN_MAX_EXPIRY) {
+			throw new errs.ValidationError(`expires_in can not be greater than ${process.env.TOKEN_MAX_EXPIRY}`);
+		}
+
 		// Check if MFA is enabled
 		const hasMfa = await mfa.isAnyEnabled(user.id);
 		if (hasMfa) {
@@ -67,7 +71,7 @@ export default {
 					uid: user.id,
 					scope: "mfa-challenge",
 					method: "password",
-					expiresIn: "3m",
+					expiresIn: 180,
 				});
 
 				return {
@@ -78,11 +82,10 @@ export default {
 			}
 		}
 
-		const expiresIn = `${Math.min(data.expires_in ?? 1, process.env.TOKEN_MAX_EXPIRY)}h`;
 		const signed = await Token.create({
 			uid: user.id,
 			scope: "user",
-			expiresIn,
+			expiresIn: (data.expires_in ?? 1) * 3600,
 		});
 		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
@@ -101,7 +104,11 @@ export default {
 				object_type: "user",
 				meta: {
 					name: user.name,
-					token_created: { ...decodeJwt(signed.token), expires: signed.expires, expires_in: expiresIn },
+					token_created: {
+						...decodeJwt(signed.token),
+						expires: signed.expires,
+						expires_in: `${data.expires_in}h`,
+					},
 				},
 			});
 		}
@@ -135,7 +142,7 @@ export default {
 				uid: user.id,
 				scope: "mfa-challenge",
 				method: "oidc",
-				expiresIn: "3m",
+				expiresIn: 180,
 			});
 
 			return {
@@ -148,7 +155,7 @@ export default {
 		const signed = await Token.create({
 			uid: user.id,
 			scope: "user",
-			expiresIn: "1h",
+			expiresIn: 3600,
 		});
 		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
@@ -175,7 +182,7 @@ export default {
 		const userId = access?.token.getUserId(0);
 
 		if (userId && access.token.hasScope("user")) {
-			if (access.token.getLifetime() !== 3600) {
+			if (access.token.hasCustomExpiry()) {
 				throw new errs.PermissionError("Tokens with a custom expiry can not be renewed");
 			}
 
@@ -183,7 +190,7 @@ export default {
 				uid: userId,
 				sid: access.token.getSessionId(),
 				scope: "user",
-				expiresIn: "1h",
+				expiresIn: 3600,
 			});
 			if (
 				!(await sessionModel
@@ -269,7 +276,7 @@ export default {
 		const signed = await Token.create({
 			uid: userId,
 			scope: "user",
-			expiresIn: "1h",
+			expiresIn: 3600,
 		});
 		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
