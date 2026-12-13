@@ -3,6 +3,27 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-13
+
+### Geändert
+- **UniFi Local DNS:** Die Verbindungsdaten (URL, API-Key usw.) liegen jetzt in einer eigenen Tabelle mit eigener API
+  (`/api/unifi-dns/config`). Beim Update werden sie automatisch übernommen, in der Oberfläche ändert sich nichts.
+- Die Admin-Seiten liegen jetzt unter `/admin/…` (z. B. `/admin/settings`, `/admin/logs`, `/admin/crowdsec`), Proxy-Hosts
+  unter `/nginx/proxy-hosts`, Zertifikate unter `/nginx/certificates`. Alte Lesezeichen bitte anpassen.
+
+### Upstream
+- Auf Upstream-`develop` vom 13.12. (`b7ef3386`) nachgezogen, inklusive des großen Umbaus vom 04.12.; alle eigenen
+  Funktionen übernommen. Wichtige Änderungen:
+  - **Sicherheit:** Anmelde-Tokens werden mit HS512 signiert, **nach dem Update ist einmal eine neue Anmeldung
+    nötig**. Die API gibt nur noch die nötigen Details heraus. Unbekannte Zertifikate werden beim Start entfernt.
+    Das Passwort-Reset-Skript läuft in einer Transaktion. E-Mail-Adressen von Benutzern müssen eindeutig sein.
+  - **TLS:** schwache („kleine“) Kurven sind standardmäßig abgeschaltet; betrifft nur sehr alte Clients.
+  - nginx 1.31.11, aws-lc 5.17, certbot 5.11, Node.js 26.15, Alpine 3.25.
+  - Einstellungen in eigenen Spalten statt im Feld `meta`, zwei Spalten der Locations umbenannt (automatische
+    Migration).
+  - Admins sehen alle Einträge; pro Host lässt sich ein (selbst erneuerndes) Dummy-Zertifikat auswählen.
+  - Audit-Log speichert IP und User-Agent.
+
 ## 2026-12-04
 
 ### Neu

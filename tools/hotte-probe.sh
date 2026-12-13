@@ -14,7 +14,7 @@ report=$1
 here=$(cd "$(dirname "$0")" && pwd)
 features="origin/$FEATURES_BRANCH"
 develop=upstream/develop
-security_re='secur|cve|vuln|xss|csrf|ssrf|inject|sanitiz|escap|bypass|traversal|privilege|permission|auth|token|oidc|jwt|password|session|cookie|revoke|tls|ssl|crypt|cert|header|crowdsec|appsec|waf'
+security_re='secur|cve|vuln|xss|csrf|ssrf|inject|sanitiz|escap|bypass|traversal|privilege|permission|auth|token|oidc|jwt|password|session|cookie|revoke|tls|ssl|crypt|cert|header|crowdsec|appsec|waf|expose'
 version_re='(update|bump|upgrade).*(nginx|openssl|libressl|lua|alpine|node|python|crowdsec|curl|zlib|pcre|modsecurity|quictls|boringssl|aws-lc)|dep updates'
 
 mapfile -t new < <(git log --no-merges --cherry-pick --right-only --format='%H' "$features...$develop")
