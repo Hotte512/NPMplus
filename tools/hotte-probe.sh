@@ -7,8 +7,9 @@
 #     davon sicherheitsrelevante nach Stichworten (zeitnah übernehmen!)
 #   - ob sich die Feature-Commits ohne Konflikt auf das aktuelle develop setzen lassen
 #   - ob das neueste Release die Basis enthält, also ein Wechsel auf BASE=release möglich wäre
-# Schreibt außerdem SECURITY (Hashes, eine Zeile je Commit), NEW_COUNT, REPLAY_OK und RELEASE_READY nach
-# $GITHUB_OUTPUT, falls gesetzt.
+#   - ob eine Beta nach dem neuesten Release aus der neuen Linie stammt (ein Release kündigt sich an)
+# Schreibt außerdem SECURITY (Hashes, eine Zeile je Commit), NEW_COUNT, REPLAY_OK, RELEASE_READY, RELEASE (Tag,
+# wenn bereit) und BETA (Tag, wenn aus der neuen Linie) nach $GITHUB_OUTPUT, falls gesetzt.
 set -euo pipefail
 report=$1
 here=$(cd "$(dirname "$0")" && pwd)
@@ -33,13 +34,27 @@ if ! (cd "$work" && REPLAY_ABORT=1 REPLAY_REPORT="$work.conflict" "$here/hotte-r
 fi
 git worktree remove --force "$work"
 
-release=$(git tag --list '20*' --sort=-creatordate | head -n1)
+# Upstream-Tags: Releases JJJJ-MM-TT-rN, Betas JJJJ-MM-TT-bN
+newest_tag() { git tag --list '20*' --sort=-creatordate | grep -E "^20[0-9]{2}-[0-9]{2}-[0-9]{2}-$1[0-9]+\$" | head -n1 || true; }
+tag_time() { git for-each-ref --format='%(creatordate:unix)' "refs/tags/$1"; }
+# Commits der Feature-Basis, die einem Tag fehlen (inhaltsgleiche zählen als vorhanden)
+missing_in() { git rev-list --no-merges --cherry-pick --left-only --count "$FEATURES_BASE...$1"; }
+release=$(newest_tag r)
 release_ready=false
 missing=""
 if [[ -n "$release" ]]; then
-    missing=$(git rev-list --no-merges --cherry-pick --left-only --count "$FEATURES_BASE...$release")
+    missing=$(missing_in "$release")
     # wenige fehlende Commits: inhaltlich leicht geänderte beim Neuschreiben von develop
     [[ "$missing" -le 10 ]] && release_ready=true
+fi
+# Beta nach dem neuesten Release, die der Basis deutlich näher ist als das Release: stammt aus der neuen Linie
+beta=$(newest_tag b)
+beta_new=false
+beta_missing=""
+if [[ -n "$beta" && -n "$release" ]] && ! $release_ready &&
+    [[ $(tag_time "$beta") -gt $(tag_time "$release") ]]; then
+    beta_missing=$(missing_in "$beta")
+    ((beta_missing * 2 < missing)) && beta_new=true
 fi
 
 {
@@ -91,6 +106,10 @@ fi
     else
         echo "Das neueste Release \`$release\` enthält die Basis noch nicht ($missing Commits fehlen), \`BASE=release\` ist noch nicht möglich."
     fi
+    if $beta_new; then
+        echo
+        echo "**Beta aus der neuen Linie:** \`$beta\` vom $(git for-each-ref --format='%(creatordate:short)' "refs/tags/$beta") (der Basis fehlen $beta_missing Commits). Upstream bereitet vermutlich ein Release vor; bisher folgte es etwa eine Woche nach der Beta."
+    fi
 } > "$report"
 rm -f "$work.conflict"
 
@@ -99,9 +118,11 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
         echo "new_count=${#new[@]}"
         echo "replay_ok=$replay_ok"
         echo "release_ready=$release_ready"
+        echo "release=$($release_ready && echo "$release" || true)"
+        echo "beta=$($beta_new && echo "$beta" || true)"
         echo "security<<EOF_SECURITY"
         for c in "${sec[@]}"; do echo "$c"; done
         echo "EOF_SECURITY"
     } >> "$GITHUB_OUTPUT"
 fi
-echo "${#new[@]} new upstream commits, ${#sec[@]} security relevant, replay ok: $replay_ok, release ready: $release_ready"
+echo "${#new[@]} new upstream commits, ${#sec[@]} security relevant, replay ok: $replay_ok, release ready: $release_ready, beta from new line: $beta_new"

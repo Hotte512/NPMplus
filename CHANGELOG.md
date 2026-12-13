@@ -5,6 +5,13 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 
 ## 2026-12-13
 
+### Neu
+- **Upstream-Bericht meldet Betas:** Erscheint bei Upstream eine Beta aus der neuen Linie, gibt es eine
+  Benachrichtigung im Bericht. Ein Wechsel auf die Upstream-Releases kündigt sich so etwa eine Woche vorher an.
+
+### Behoben
+- Der Upstream-Bericht hielt eine Beta für das neueste Release, wenn sie jünger war.
+
 ### Geändert
 - **UniFi Local DNS:** Die Verbindungsdaten (URL, API-Key usw.) liegen jetzt in einer eigenen Tabelle mit eigener API
   (`/api/unifi-dns/config`). Beim Update werden sie automatisch übernommen, in der Oberfläche ändert sich nichts.

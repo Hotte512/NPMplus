@@ -177,11 +177,13 @@ jobs:
           NEW_COUNT: ${{ steps.probe.outputs.new_count }}
           REPLAY_OK: ${{ steps.probe.outputs.replay_ok }}
           SECURITY: ${{ steps.probe.outputs.security }}
+          RELEASE: ${{ steps.probe.outputs.release }}
+          BETA: ${{ steps.probe.outputs.beta }}
         run: |
           set -euo pipefail
           title="Hotte: Upstream-Bericht"
           number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q '.[0].number // empty')"
-          if [ "$NEW_COUNT" = "0" ] && [ "$REPLAY_OK" = "true" ]; then
+          if [ "$NEW_COUNT" = "0" ] && [ "$REPLAY_OK" = "true" ] && [ -z "$RELEASE$BETA" ]; then
             if [ -n "$number" ]; then
               gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Alle Upstream-Änderungen sind übernommen."
             fi
@@ -193,13 +195,24 @@ jobs:
             echo
             echo "Wird jede Nacht aktualisiert. Ablauf zum Übernehmen: docs/development.md › Upstream übernehmen."
             echo "<!-- security: $(echo "$SECURITY" | tr '\n' ' ') -->"
+            echo "<!-- tags: $RELEASE $BETA -->"
           } > "$body"
           if [ -z "$number" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
             exit 0
           fi
-          known="$(gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body -q .body | sed -n 's/.*<!-- security: \(.*\) -->.*/\1/p')"
+          old_body="$(gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body -q .body)"
+          known="$(echo "$old_body" | sed -n 's/.*<!-- security: \(.*\) -->.*/\1/p')"
+          known_tags="$(echo "$old_body" | sed -n 's/.*<!-- tags: \(.*\) -->.*/\1/p')"
           gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          [ -z "$BETA" ] || case " $known_tags " in *" $BETA "*) ;; *)
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
+              --body "Upstream hat die Beta \`$BETA\` aus der neuen Linie veröffentlicht, ein Release steht vermutlich bevor. Details im Bericht oben." ;;
+          esac
+          [ -z "$RELEASE" ] || case " $known_tags " in *" $RELEASE "*) ;; *)
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
+              --body "Das Upstream-Release \`$RELEASE\` enthält die Basis der Features, ein Wechsel auf \`BASE=release\` ist vermutlich möglich (docs/development.md › Release-Channel)." ;;
+          esac
           added=""
           for c in $SECURITY; do
             case " $known " in *" $c "*) ;; *) added="$added- \`$(echo "$c" | cut -c1-9)\`"$'\n' ;; esac
