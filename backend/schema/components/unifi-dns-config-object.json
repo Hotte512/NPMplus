@@ -1,0 +1,60 @@
+{
+	"type": "object",
+	"description": "Connection to the UniFi gateway for local DNS records",
+	"additionalProperties": false,
+	"required": [
+		"enabled",
+		"url",
+		"api_key_set",
+		"site_id",
+		"default_target",
+		"verify_tls",
+		"tls_fingerprint",
+		"ttl"
+	],
+	"properties": {
+		"enabled": {
+			"type": "boolean",
+			"example": true
+		},
+		"url": {
+			"type": "string",
+			"maxLength": 255,
+			"pattern": "^(https?://\\S+)?$",
+			"example": "https://192.168.1.1"
+		},
+		"api_key_set": {
+			"type": "boolean",
+			"description": "Whether an api key is stored, the key itself is never returned",
+			"example": true
+		},
+		"site_id": {
+			"type": "string",
+			"maxLength": 64,
+			"pattern": "^[a-zA-Z0-9-]*$",
+			"example": "default"
+		},
+		"default_target": {
+			"type": "string",
+			"maxLength": 255,
+			"pattern": "^[a-zA-Z0-9.:-]*$",
+			"example": "192.168.1.5"
+		},
+		"verify_tls": {
+			"type": "boolean",
+			"example": false
+		},
+		"tls_fingerprint": {
+			"type": "string",
+			"maxLength": 95,
+			"pattern": "^[0-9a-fA-F:]*$",
+			"example": ""
+		},
+		"ttl": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 86400,
+			"example": 0
+		}
+	}
+}

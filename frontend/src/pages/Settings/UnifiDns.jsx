@@ -1,10 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
 import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
-import { Button, Loading } from "src/components";
-import { useSetSetting, useSetting, useUnifiDnsStatus } from "src/hooks";
+import { Alert, Button, Loading } from "src/components";
+import { useSetUnifiDnsConfig, useUnifiDnsConfig, useUnifiDnsStatus } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showObjectSuccess } from "src/notifications";
 import UnifiDnsStatus from "./UnifiDnsStatus";
@@ -36,10 +34,9 @@ const textField = (name, placeholder, help, props = {}) => (
 );
 
 export default function UnifiDns() {
-	const { data, isPending, error } = useSetting("unifi-dns");
-	const { mutate: setSetting } = useSetSetting();
+	const { data, isPending, error } = useUnifiDnsConfig();
+	const { mutate: setConfig } = useSetUnifiDnsConfig();
 	const { data: status } = useUnifiDnsStatus();
-	const queryClient = useQueryClient();
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -48,20 +45,17 @@ export default function UnifiDns() {
 		setIsSubmitting(true);
 		setErrorMsg(null);
 
-		setSetting(
+		setConfig(
 			{
-				id: "unifi-dns",
-				value: values.enabled ? "enabled" : "disabled",
-				meta: {
-					url: values.url.trim(),
-					// empty keeps the stored key
-					apiKey: values.apiKey,
-					siteId: values.siteId.trim(),
-					defaultTarget: values.defaultTarget.trim(),
-					verifyTls: values.verifyTls,
-					tlsFingerprint: values.tlsFingerprint.trim(),
-					ttl: Number.parseInt(values.ttl, 10) || 0,
-				},
+				enabled: values.enabled,
+				url: values.url.trim(),
+				// empty keeps the stored key
+				apiKey: values.apiKey,
+				siteId: values.siteId.trim(),
+				defaultTarget: values.defaultTarget.trim(),
+				verifyTls: values.verifyTls,
+				tlsFingerprint: values.tlsFingerprint.trim(),
+				ttl: Number.parseInt(values.ttl, 10) || 0,
 			},
 			{
 				onError: (err) => setErrorMsg(err.message),
@@ -70,8 +64,6 @@ export default function UnifiDns() {
 					showObjectSuccess("setting", "saved");
 				},
 				onSettled: () => {
-					// saving syncs all hosts
-					void queryClient.invalidateQueries({ queryKey: ["unifi-dns-status"] });
 					setIsSubmitting(false);
 					setSubmitting(false);
 				},
@@ -82,9 +74,7 @@ export default function UnifiDns() {
 	if (error) {
 		return (
 			<div className="card-body">
-				<Alert variant="danger" show>
-					{error.message}
-				</Alert>
+				<Alert variant="danger">{error.message}</Alert>
 			</div>
 		);
 	}
@@ -100,23 +90,25 @@ export default function UnifiDns() {
 	return (
 		<Formik
 			initialValues={{
-				enabled: data?.value === "enabled",
-				url: data?.meta?.url ?? "",
+				enabled: data?.enabled ?? false,
+				url: data?.url ?? "",
 				apiKey: "",
-				siteId: data?.meta?.siteId ?? "",
-				defaultTarget: data?.meta?.defaultTarget ?? "",
-				verifyTls: data?.meta?.verifyTls ?? false,
-				tlsFingerprint: data?.meta?.tlsFingerprint ?? "",
-				ttl: data?.meta?.ttl || "",
+				siteId: data?.siteId ?? "",
+				defaultTarget: data?.defaultTarget ?? "",
+				verifyTls: data?.verifyTls ?? false,
+				tlsFingerprint: data?.tlsFingerprint ?? "",
+				ttl: data?.ttl || "",
 			}}
 			onSubmit={onSubmit}
 		>
 			{({ values, setFieldValue }) => (
 				<Form>
 					<div className="card-body">
-						<Alert variant="danger" show={Boolean(errorMsg)} onClose={() => setErrorMsg(null)} dismissible>
-							{errorMsg}
-						</Alert>
+						{Boolean(errorMsg) && (
+							<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+								{errorMsg}
+							</Alert>
+						)}
 						<p className="text-secondary">
 							<T id="settings.unifi-dns.description" />
 						</p>
@@ -142,7 +134,7 @@ export default function UnifiDns() {
 						{textField("url", "https://192.168.1.1", null, { pattern: "https?://\\S+" })}
 						{textField(
 							"apiKey",
-							data?.meta?.apiKeySet ? intl.formatMessage({ id: "settings.unifi-dns.apiKey.set" }) : "",
+							data?.apiKeySet ? intl.formatMessage({ id: "settings.unifi-dns.apiKey.set" }) : "",
 							"settings.unifi-dns.apiKey.help",
 							{ type: "password", autoComplete: "new-password" },
 						)}
@@ -183,7 +175,7 @@ export default function UnifiDns() {
 									pattern: "[0-9a-fA-F:\\s]*",
 								})}
 						{!values.verifyTls && !values.tlsFingerprint.trim() ? (
-							<Alert variant="warning" show>
+							<Alert variant="warning">
 								<T id="settings.unifi-dns.tlsFingerprint.warning" />
 								{status?.tlsFingerprintSeen ? (
 									<div className="mt-2">
@@ -198,7 +190,7 @@ export default function UnifiDns() {
 								) : null}
 							</Alert>
 						) : null}
-						<UnifiDnsStatus gatewayUrl={data?.meta?.url ?? ""} />
+						<UnifiDnsStatus gatewayUrl={data?.url ?? ""} />
 					</div>
 					<div className="card-footer bg-transparent mt-auto">
 						<div className="btn-list justify-content-end">

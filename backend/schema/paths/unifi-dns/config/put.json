@@ -1,0 +1,74 @@
+{
+	"operationId": "updateUnifiDnsConfig",
+	"summary": "Save the connection to the UniFi gateway and sync all proxy hosts",
+	"tags": [
+		"unifi-dns"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"requestBody": {
+		"description": "Config, an empty or missing api key keeps the stored one",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"minProperties": 1,
+					"properties": {
+						"enabled": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/enabled"
+						},
+						"url": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/url"
+						},
+						"api_key": {
+							"type": "string",
+							"maxLength": 255
+						},
+						"site_id": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/site_id"
+						},
+						"default_target": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/default_target"
+						},
+						"verify_tls": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/verify_tls"
+						},
+						"tls_fingerprint": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/tls_fingerprint"
+						},
+						"ttl": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/ttl"
+						}
+					}
+				},
+				"example": {
+					"enabled": true,
+					"url": "https://192.168.1.1",
+					"api_key": "",
+					"site_id": "default",
+					"default_target": "192.168.1.5",
+					"verify_tls": false,
+					"tls_fingerprint": "",
+					"ttl": 0
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../components/unifi-dns-config-object.json"
+					}
+				}
+			}
+		}
+	}
+}

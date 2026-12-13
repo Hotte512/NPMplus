@@ -15,10 +15,7 @@
 			"name": "setting_id",
 			"schema": {
 				"type": "string",
-				"enum": [
-					"default-site",
-					"unifi-dns"
-				]
+				"const": "default-site"
 			},
 			"required": true,
 			"description": "Setting ID",
@@ -89,9 +86,7 @@
 								"404",
 								"444",
 								"redirect",
-								"html",
-								"enabled",
-								"disabled"
+								"html"
 							],
 							"example": "html"
 						},
@@ -103,63 +98,6 @@
 						},
 						"npmplus_status": {
 							"$ref": "../../../components/setting-object.json#/properties/npmplus_status"
-						},
-						"meta": {
-							"type": "object",
-							"additionalProperties": false,
-							"properties": {
-								"redirect": {
-									"type": "string",
-									"maxLength": 255,
-									"pattern": "^\\S*$"
-								},
-								"html": {
-									"type": "string"
-								},
-								"status": {
-									"type": "integer",
-									"minimum": 400,
-									"maximum": 599
-								},
-								"url": {
-									"type": "string",
-									"maxLength": 255,
-									"pattern": "^(https?://\\S+)?$"
-								},
-								"api_key": {
-									"type": "string",
-									"maxLength": 255
-								},
-								"api_key_set": {
-									"type": "boolean"
-								},
-								"site_id": {
-									"type": "string",
-									"maxLength": 64,
-									"pattern": "^[a-zA-Z0-9-]*$"
-								},
-								"default_target": {
-									"type": "string",
-									"maxLength": 255,
-									"pattern": "^[a-zA-Z0-9.:-]*$"
-								},
-								"verify_tls": {
-									"type": "boolean"
-								},
-								"tls_fingerprint": {
-									"type": "string",
-									"maxLength": 95,
-									"pattern": "^[0-9a-fA-F:]*$"
-								},
-								"ttl": {
-									"type": "integer",
-									"minimum": 0,
-									"maximum": 86400
-								}
-							},
-							"example": {
-								"html": "<p>hello world</p>"
-							}
 						}
 					}
 				},
