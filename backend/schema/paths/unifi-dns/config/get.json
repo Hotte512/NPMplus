@@ -1,0 +1,24 @@
+{
+	"operationId": "getUnifiDnsConfig",
+	"summary": "Connection to the UniFi gateway, the api key is never returned",
+	"tags": [
+		"unifi-dns"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../components/unifi-dns-config-object.json"
+					}
+				}
+			}
+		}
+	}
+}

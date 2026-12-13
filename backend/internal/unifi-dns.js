@@ -21,11 +21,14 @@ const serial = (fn) => {
 const ttlOf = (config) => Number.parseInt(config?.ttl, 10) || 0;
 
 const getConfig = async () => {
-	const row = await db()("setting").where({ id: "unifi-dns" }).first();
+	const row = await db()("npmplus_unifi_dns_config").where({ id: 1 }).first();
 	if (!row) return null;
-	const meta = typeof row.meta === "string" ? JSON.parse(row.meta) : (row.meta ?? {});
-	registerSecret(meta.api_key);
-	return { enabled: row.value === "enabled" && Boolean(meta.url) && Boolean(meta.api_key), ...meta };
+	registerSecret(row.api_key);
+	return {
+		...row,
+		enabled: Boolean(row.enabled) && Boolean(row.url) && Boolean(row.api_key),
+		verify_tls: Boolean(row.verify_tls),
+	};
 };
 
 /**
