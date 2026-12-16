@@ -10,6 +10,10 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   am Tag). Der Footer zeigt sie mit Link auf diesen Changelog, dazu den Upstream-Stand. „Update verfügbar“ meldet
   ein neueres Hotte-Image statt eines Upstream-Releases. Images gibt es zusätzlich unter `hotte-v<version>`.
 
+### Geändert
+- Footer: Neben der Hotte-Version steht deutlich „basiert auf NPMplus von ZoeyVid“ mit Links zum Original und
+  zum Upstream-Stand.
+
 ### Behoben
 - **ACME-Challenges an das Ziel weiterleiten:** Das Port-Feld lehnte seit dem Upstream-Update vom 13.12. jeden Port
   ab (rot markiert), die Option ließ sich nicht speichern.

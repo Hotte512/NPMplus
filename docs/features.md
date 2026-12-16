@@ -236,7 +236,8 @@ CrowdSec ein, `install.sh --update` ergänzt ihn bei vorhandenen Installationen)
 ## Versionsanzeige im Footer
 
 Der Footer zeigt die Hotte-Version (z. B. „Hotte 2026.12.16-1“: Build-Datum und Nummer des Builds an dem Tag) mit
-Link auf den Changelog sowie den Upstream-Stand, auf dem sie beruht („Upstream develop-b7ef3386“, Link zu dem Commit).
+Link auf den Changelog, daneben „basiert auf NPMplus von ZoeyVid“ (Links zum Original-Repository und zu ZoeyVid) mit
+dem Upstream-Stand („develop-b7ef3386“, Link zu dem Commit).
 „Update verfügbar“ erscheint, wenn auf GitHub ein neueres Hotte-Image veröffentlicht ist; das nächtliche automatische
 Update holt es ohnehin. Die Prüfung fragt stündlich die Tags `hotte-v*` des Hotte-Repositorys ab.
 
