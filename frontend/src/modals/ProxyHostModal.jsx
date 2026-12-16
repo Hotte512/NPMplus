@@ -484,9 +484,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															["http", "https"].includes(values?.forwardScheme) ? (
 																<Field
 																	name="npmplusAcmePassthroughPort"
-																	validate={(value) =>
-																		validateNumber(value, 1, 65535)
-																	}
+																	validate={(value) => validateNumber(value, 65535)}
 																>
 																	{({ field, form }) => (
 																		<div className="row align-items-center pb-2">
