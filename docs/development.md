@@ -52,8 +52,11 @@ Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`, 
   beantworten und die eigenen Routen laden (`/api/crowdsec/status` usw. antworten ohne Anmeldung mit 401). Erst dann
   wird es veröffentlicht, sonst bleibt das letzte Image und ein Issue wird angelegt. Lokal:
   `tools/smoke-test.sh <image>` (Docker nötig; hinter einem TLS-Proxy dessen CA per `SMOKE_DOCKER_ARGS` mitgeben).
-- Ergebnis: `ghcr.io/hotte512/npmplus:hotte-main` und `:hotte-<tree-hash>`. Die Version im Image lautet
-  `<basis>-<commit>-hotte`.
+- Ergebnis: `ghcr.io/hotte512/npmplus:hotte-main`, `:hotte-<tree-hash>` und `:hotte-v<version>`.
+- Hotte-Version: `JJJJ.MM.TT-N`, Build-Datum (Berlin) und laufende Nummer am Tag. Der Build schreibt sie samt
+  Upstream-Stand als `hotte` in beide `package.json` und setzt nach dem Veröffentlichen den Git-Tag `hotte-v<version>`
+  auf den gebauten Feature-Commit. Die Update-Prüfung im Footer vergleicht mit dem neuesten dieser Tags. Das Feld
+  `version` bleibt `<basis>-<commit>-hotte`.
 - Geplante Workflows laufen nur auf dem Standard-Branch des Forks, deshalb muss `claude/hotte-ci` Standard bleiben.
 
 ### Upstream-Bericht

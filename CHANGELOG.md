@@ -3,6 +3,17 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-16
+
+### Neu
+- **Eigene Versionsnummer:** Jedes Image hat jetzt eine Hotte-Version wie `2026.12.16-1` (Build-Datum und Nummer
+  am Tag). Der Footer zeigt sie mit Link auf diesen Changelog, dazu den Upstream-Stand. „Update verfügbar“ meldet
+  ein neueres Hotte-Image statt eines Upstream-Releases. Images gibt es zusätzlich unter `hotte-v<version>`.
+
+### Behoben
+- **ACME-Challenges an das Ziel weiterleiten:** Das Port-Feld lehnte seit dem Upstream-Update vom 13.12. jeden Port
+  ab (rot markiert), die Option ließ sich nicht speichern.
+
 ## 2026-12-13
 
 ### Neu
