@@ -20,9 +20,9 @@ import {
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
-	UpstreamHostInput,
 	TagsField,
 	UnifiDnsHostStatus,
+	UpstreamHostInput,
 } from "src/components";
 import {
 	refreshUnifiDnsStatusSoon,
@@ -499,9 +499,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 															["http", "https"].includes(values?.forwardScheme) ? (
 																<Field
 																	name="npmplusAcmePassthroughPort"
-																	validate={(value) =>
-																		validateNumber(value, 1, 65535)
-																	}
+																	validate={(value) => validateNumber(value, 65535)}
 																>
 																	{({ field, form }) => (
 																		<div className="row align-items-center pb-2">
