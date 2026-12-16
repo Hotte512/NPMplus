@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.repository_owner != 'ZoeyVid' }}
     permissions:
-      contents: read
+      contents: write # git tag hotte-v<version> after publishing
       packages: write
       issues: write
     steps:
@@ -51,6 +51,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # commit of the feature branch, tagged with the Hotte version after publishing
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           # weekly rebuild even without source changes, picks up updated alpine/node/python packages
           if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then FORCE=true; fi
 
@@ -92,14 +94,20 @@ jobs:
           fi
 
           version="$label-$(git rev-parse --short HEAD)-hotte"
-          jq --arg v "$version" '.version = $v' frontend/package.json > frontend/package.json.tmp && mv frontend/package.json.tmp frontend/package.json
-          jq --arg v "$version" '.version = $v' backend/package.json > backend/package.json.tmp && mv backend/package.json.tmp backend/package.json
+          # Hotte version: build date (Berlin) and number of the build on that day, e.g. 2026.12.16-1
+          day="$(TZ=Europe/Berlin date +%Y.%m.%d)"
+          n="$(git ls-remote --tags origin "refs/tags/hotte-v$day-*" | wc -l)"
+          hotte="$day-$((n + 1))"
+          for pkg in frontend/package.json backend/package.json; do
+            jq --arg v "$version" --arg h "$hotte" --arg u "$label" '.version = $v | .hotte = {version: $h, upstream: $u}' "$pkg" > "$pkg.tmp" && mv "$pkg.tmp" "$pkg"
+          done
+          echo "hotte=$hotte" >> "$GITHUB_OUTPUT"
 
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
-          echo "tags=$image:hotte-main,$image:hotte-$tree" >> "$GITHUB_OUTPUT"
+          echo "tags=$image:hotte-main,$image:hotte-$tree,$image:hotte-v$hotte" >> "$GITHUB_OUTPUT"
           {
             echo "base: \`$label\`"
-            echo "version: \`$version\`"
+            echo "version: \`$hotte\` (\`$version\`)"
             echo "image: \`$image:hotte-main\` (\`hotte-$tree\`)"
             if [ "$skip" = "true" ]; then echo "nothing changed, build skipped"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -134,12 +142,17 @@ jobs:
         if: ${{ steps.assemble.outputs.skip != 'true' }}
         env:
           TAGS: ${{ steps.assemble.outputs.tags }}
+          HOTTE: ${{ steps.assemble.outputs.hotte }}
+          SOURCE: ${{ steps.assemble.outputs.source }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           for tag in ${TAGS//,/ }; do
             docker tag npmplus-hotte:test "$tag"
             docker push -q "$tag"
           done
+          # the update check in the footer compares the installed version with the newest hotte-v* tag
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/hotte-v$HOTTE" -f sha="$SOURCE" > /dev/null
 
   # Nächtlicher Upstream-Bericht: neue (sicherheitsrelevante) Upstream-Commits, Konflikte, Release-Channel
   upstream-report:
