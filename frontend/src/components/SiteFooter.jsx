@@ -7,8 +7,12 @@ export function SiteFooter() {
 	const { data: versionData } = useCheckVersion();
 
 	const version = versionData?.current || "";
-	const githubTag = version.split("-").slice(0, 4).join("-");
-	const githubLinkType = githubTag.length < 13 ? "tree" : "releases/tag";
+	// Hotte build: version 2026.12.16-1, upstream develop-<commit> or a release tag
+	const changelog = `https://github.com/Hotte512/NPMplus/blob/claude/hotte-ci/CHANGELOG.md#${version.split("-")[0].replaceAll(".", "-")}`;
+	const upstream = versionData?.upstream || "";
+	const upstreamLink = upstream.startsWith("develop-")
+		? `https://github.com/ZoeyVid/NPMplus/commits/${upstream.slice("develop-".length)}`
+		: `https://github.com/ZoeyVid/NPMplus/releases/tag/${upstream}`;
 
 	return (
 		<footer className="footer d-print-none py-3">
@@ -60,20 +64,21 @@ export function SiteFooter() {
 								</a>
 							</li>
 							<li className="list-inline-item">
-								<a
-									href={`https://github.com/ZoeyVid/NPMplus/${githubLinkType}/${githubTag}`}
-									className="link-secondary"
-									target="_blank"
-									rel="noopener"
-								>
-									{" "}
-									{version}{" "}
+								<a href={changelog} className="link-secondary" target="_blank" rel="noopener">
+									Hotte {version}
 								</a>
 							</li>
+							{upstream ? (
+								<li className="list-inline-item">
+									<a href={upstreamLink} className="link-secondary" target="_blank" rel="noopener">
+										Upstream {upstream}
+									</a>
+								</li>
+							) : null}
 							{versionData?.updateAvailable && (
 								<li className="list-inline-item">
 									<a
-										href={`https://github.com/ZoeyVid/NPMplus/releases/tag/${versionData.latest}`}
+										href="https://github.com/Hotte512/NPMplus/blob/claude/hotte-ci/CHANGELOG.md"
 										className="link-warning fw-bold"
 										target="_blank"
 										rel="noopener"

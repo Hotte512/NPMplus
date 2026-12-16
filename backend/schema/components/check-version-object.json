@@ -28,6 +28,11 @@
 			"type": "boolean",
 			"description": "Whether there's an update available",
 			"example": true
+		},
+		"upstream": {
+			"type": "string",
+			"description": "Upstream state the Hotte build is based on",
+			"example": "develop-b7ef3386"
 		}
 	}
 }
