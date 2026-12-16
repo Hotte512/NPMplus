@@ -68,13 +68,48 @@ export function SiteFooter() {
 									Hotte {version}
 								</a>
 							</li>
-							{upstream ? (
-								<li className="list-inline-item">
-									<a href={upstreamLink} className="link-secondary" target="_blank" rel="noopener">
-										Upstream {upstream}
-									</a>
-								</li>
-							) : null}
+							<li className="list-inline-item">
+								<T
+									id="footer.hotte-based-on"
+									data={{
+										npmplus: (
+											<a
+												href="https://github.com/ZoeyVid/NPMplus"
+												className="link-secondary fw-bold"
+												target="_blank"
+												rel="noopener"
+											>
+												NPMplus
+											</a>
+										),
+										author: (
+											<a
+												href="https://github.com/ZoeyVid"
+												className="link-secondary fw-bold"
+												target="_blank"
+												rel="noopener"
+											>
+												ZoeyVid
+											</a>
+										),
+									}}
+								/>
+								{upstream ? (
+									<>
+										{" "}
+										(
+										<a
+											href={upstreamLink}
+											className="link-secondary"
+											target="_blank"
+											rel="noopener"
+										>
+											{upstream}
+										</a>
+										)
+									</>
+								) : null}
+							</li>
 							{versionData?.updateAvailable && (
 								<li className="list-inline-item">
 									<a
