@@ -3,6 +3,18 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-19
+
+### Upstream
+- **Sicherheits-Fixes aus Upstream-`develop` vom 14.–19.12. vorgezogen** (der Rest folgt später, Upstream baut
+  gerade an Load-Balancing und der Oberfläche):
+  - nginx: Absturz im Modul headers-more bei Subrequests (z. B. Auth Request) behoben (Upstream #4324).
+  - Anmeldung: Sitzungen werden in der Datenbank gespeichert, ein Token gilt nur in seiner neuesten Fassung,
+    Anmeldungen mit längerer Gültigkeit als `TOKEN_MAX_EXPIRY` werden abgelehnt. Fehlgeschlagene und gedrosselte
+    Anmeldungen werden protokolliert.
+  - Zugriffslisten: Sehr alte Klartext-Passwörter werden beim Update automatisch gehasht.
+  - aws-lc 5.18 (TLS-Bibliothek von nginx), certbot 5.12.1.
+
 ## 2026-12-16
 
 ### Neu
