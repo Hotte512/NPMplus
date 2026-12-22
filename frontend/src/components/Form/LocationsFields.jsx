@@ -18,6 +18,7 @@ import { AccessFields, CodeBlock, InfoPopover } from "src/components";
 import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
+import { hasPermission } from "src/modules/Permissions";
 import { isAdminTarget, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
 
 const authProvider = (authRequest) => authRequest?.replace("-send-basic-auth", "");
@@ -62,6 +63,18 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 	const [expanded, setExpanded] = useState([]);
 	const [filter, setFilter] = useState("");
 	const scrollToKey = useRef(null);
+	const canManageAcme = hasPermission(
+		"certificates",
+		"manage",
+		currentUser?.permissions,
+		currentUser?.npmplusIsAdmin,
+	);
+	const lockedKeys =
+		canManageAcme || isClone
+			? []
+			: initialValues[name]
+					.filter(({ path }) => path.startsWith("/.well-known/acme-challenge/"))
+					.map(({ uiKey }) => uiKey);
 
 	const upstreams = {};
 	for (const location of values) {
@@ -242,14 +255,14 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 										className="btn btn-action ms-2"
 										title={intl.formatMessage({ id: "action.delete" })}
 										onClick={() => remove(idx)}
-										disabled={disabled}
+										disabled={disabled || lockedKeys.includes(item.uiKey)}
 									>
 										<IconTrash size={16} className="icon" />
 									</button>
 								</div>
 								<fieldset
 									className={cn("card-body", !isOpen(item) && "d-none")}
-									disabled={disabled}
+									disabled={disabled || lockedKeys.includes(item.uiKey)}
 									onInvalid={() =>
 										flushSync(() => {
 											setFilter("");
@@ -311,23 +324,41 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 														</select>
 													)}
 												</Field>
-												<Field name={`${name}.${idx}.path`}>
-													{({ field }) => (
-														<input
-															type="text"
-															className="form-control"
-															placeholder="/path"
-															autoComplete="off"
-															required
-															pattern="\S{1,255}"
-															disabled={
-																!currentUser?.npmplusIsAdmin &&
-																(item.forwardScheme === "path" ||
-																	isAdminTarget(item.forwardHost) ||
-																	item.npmplusLocationConfig)
-															}
-															{...field}
-														/>
+												<Field
+													name={`${name}.${idx}.path`}
+													validate={(value) => {
+														if (
+															!canManageAcme &&
+															!lockedKeys.includes(item.uiKey) &&
+															value?.startsWith("/.well-known/acme-challenge/")
+														) {
+															return intl.formatMessage({
+																id: "proxy-host.location-acme-challenge-certificates-only",
+															});
+														}
+													}}
+												>
+													{({ field, meta }) => (
+														<>
+															<input
+																type="text"
+																className={`form-control ${meta.error ? "is-invalid" : ""}`}
+																placeholder="/path"
+																autoComplete="off"
+																required
+																pattern="\S{1,255}"
+																disabled={
+																	!currentUser?.npmplusIsAdmin &&
+																	(item.forwardScheme === "path" ||
+																		isAdminTarget(item.forwardHost) ||
+																		item.npmplusLocationConfig)
+																}
+																{...field}
+															/>
+															{meta.error && (
+																<div className="invalid-feedback">{meta.error}</div>
+															)}
+														</>
 													)}
 												</Field>
 											</div>
@@ -819,7 +850,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 												location={item.path}
 												name={`${name}.${idx}.npmplusAccessListIds`}
 												typeFieldName={`${name}.${idx}.npmplusAccessListType`}
-												disabled={disabled}
+												disabled={disabled || lockedKeys.includes(item.uiKey)}
 												authRequest={item.npmplusAuthRequest.replace(
 													"global",
 													hostValues.npmplusAuthRequest,
@@ -828,7 +859,8 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 										</div>
 									</div>
 									{(advVisible.includes(item.uiKey) ||
-										(disabled && item.npmplusLocationConfig?.trim())) && (
+										((disabled || lockedKeys.includes(item.uiKey)) &&
+											item.npmplusLocationConfig?.trim())) && (
 										<div className="">
 											<Field name={`${name}.${idx}.npmplusLocationConfig`}>
 												{({ field }) =>

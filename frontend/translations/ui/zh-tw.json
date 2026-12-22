@@ -215,6 +215,7 @@
 	"permissions.visibility.user": "僅限自己建立的項目",
 	"proxy-host": "代理主機",
 	"proxy-host.forward-host": "轉送主機名稱 / IP",
+	"proxy-host.location-acme-challenge-certificates-only": "只有具備憑證管理權限才能管理 ACME 路徑。",
 	"proxy-hosts": "代理主機",
 	"proxy-hosts.count": "{count} 個代理主機",
 	"public": "公開",
