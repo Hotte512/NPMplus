@@ -3,6 +3,18 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-23
+
+### Upstream
+- **Sicherheits-Fixes aus Upstream-`develop` vom 19.–23.12. vorgezogen** (der Rest folgt später):
+  - nginx: h2c-Tunnel werden blockiert („h2c smuggling“, damit ließen sich Zugriffslisten und Auth-Prüfungen hinter
+    dem Proxy umgehen).
+  - Anmeldung: Die Antwortzeit verrät nicht mehr, ob ein Benutzer existiert. Eigene Token-Laufzeiten sind auch bei
+    der Benutzerverwaltung gesperrt. Das Cookie-Secret wird wieder zufällig erzeugt, falls keins gesetzt ist.
+  - Zugriffslisten: IP-Angaben werden strenger geprüft.
+  - ACME-Location eines Hosts darf nur noch überschreiben, wer Zertifikate verwalten darf.
+  - aws-lc 5.19 (TLS-Bibliothek von nginx), nginx-auth-ldap 1.4.1.
+
 ## 2026-12-19
 
 ### Upstream
