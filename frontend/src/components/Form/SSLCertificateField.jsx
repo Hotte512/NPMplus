@@ -2,7 +2,7 @@ import { IconShield } from "@tabler/icons-react";
 import { Field, useFormikContext } from "formik";
 import { useMemo } from "react";
 import Select, { components } from "react-select";
-import { providerTranslations } from "src/components";
+import { InfoPopover, providerTranslations } from "src/components";
 import { useCertificates, useUser } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
@@ -128,6 +128,7 @@ export function SSLCertificateField({
 					<div className="mb-3">
 						<label className="form-label" htmlFor={id}>
 							<T id={label} />
+							<InfoPopover id="hotte.tls.certificate.info" />
 						</label>
 						{isPending ? (
 							<div className="placeholder placeholder-lg col-12 my-3 placeholder-pulse" />
@@ -160,6 +161,7 @@ export function SSLCertificateField({
 					<div className="mb-3">
 						<label className="form-label" htmlFor="mtlsCertificate">
 							<T id={mtlsLabel} />
+							<InfoPopover id="hotte.tls.mtls-certificate.info" />
 						</label>
 						{isPending ? (
 							<div className="placeholder placeholder-lg col-12 my-3 placeholder-pulse" />

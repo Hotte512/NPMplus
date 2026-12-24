@@ -1,7 +1,7 @@
 import cn from "clsx";
 import { Field, useFormikContext } from "formik";
 import { useEffect, useState } from "react";
-import { DNSProviderFields, DomainNamesField } from "src/components";
+import { DNSProviderFields, DomainNamesField, InfoPopover } from "src/components";
 import { T } from "src/locale";
 
 export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
@@ -74,6 +74,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 								<span className="form-check-label">
 									<T id="domains.force-ssl" />
+									<InfoPopover id="domains.force-ssl.info" />
 								</span>
 							</label>
 						)}
@@ -93,6 +94,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 								<span className="form-check-label">
 									<T id="domains.http3-support" />
+									<InfoPopover id="domains.http3-support.info" />
 								</span>
 							</label>
 						)}
@@ -114,6 +116,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 								<span className="form-check-label">
 									<T id="host.flags.hsts-enabled" />
+									<InfoPopover id="host.flags.hsts-enabled.info" />
 								</span>
 							</label>
 						)}
@@ -133,6 +136,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 								<span className="form-check-label">
 									<T id="host.flags.hsts-subdomains" />
+									<InfoPopover id="host.flags.hsts-subdomains.info" />
 								</span>
 							</label>
 						)}
@@ -159,6 +163,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 								<span className="form-check-label">
 									<T id="domains.mtls-verify-client-optional" />
+									<InfoPopover id="domains.mtls-verify-client-optional.info" />
 								</span>
 							</label>
 						)}
@@ -183,6 +188,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 									<span className="form-check-label">
 										<T id="domains.mtls-bypass-auth-request" />
+										<InfoPopover id="domains.mtls-bypass-auth-request.info" />
 									</span>
 								</label>
 							)}
@@ -206,6 +212,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 									<span className="form-check-label">
 										<T id="domains.reuse-key" />
+										<InfoPopover id="domains.reuse-key.info" />
 									</span>
 								</label>
 							)}
@@ -223,6 +230,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 
 							<span className="form-check-label">
 								<T id="domains.use-dns" />
+								<InfoPopover id="domains.use-dns.info" />
 							</span>
 						</label>
 					</div>
