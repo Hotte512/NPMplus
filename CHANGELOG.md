@@ -3,6 +3,39 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-24
+
+### Neu
+- **Zugriffslisten abschalten:** Eine Liste lässt sich vorübergehend abschalten (Schalter „Aktiv“ oder Menü der
+  Tabelle). Sie bleibt allen Hosts zugewiesen, wird aber nirgends angewendet. Im Proxy-Host-Dialog lässt sich eine
+  Liste außerdem nur für diesen Host aussetzen.
+- **Details zu Zugriffslisten im Proxy-Host-Dialog:** ⓘ zeigt Regeln, Benutzer, Länder, Optionen und Notizen, der
+  Stift öffnet die Liste.
+- **Erklärungen im TLS-Reiter:** ⓘ an Zertifikat, HTTPS erzwingen, HTTP/3, HSTS, mTLS-Optionen, Schlüssel
+  wiederverwenden und DNS-Challenge.
+
+### Geändert
+- **Beschreibung → Notizen:** Die Hotte-Beschreibung von Proxy-Hosts und Zugriffslisten ist in Upstreams neues
+  Notizfeld umgezogen (automatisch beim Update). In den Tabellen steht die erste Zeile der Notizen.
+- „Verzeichnis“ heißt wie bei Upstream jetzt „Gruppe“; die Gruppierung der Proxy-Hosts folgt dem.
+- Der Proxy-Host-Dialog ist extra breit.
+- Installer: `compose.yaml`, ihre Sicherungen und das Update-Log sind nur noch für root lesbar. Die Admin-Oberfläche
+  des UniFi API Guard ist bei Neuinstallationen nicht mehr aus Docker-Netzen (172.16.0.0/12) erreichbar.
+
+### Behoben
+- **ACME-Weiterleitung (Sicherheit):** Nur noch echte Challenge-Anfragen gehen an das Ziel. Über Pfade wie
+  `/.well-known/acme-challenge/..;/admin` ließen sich bei manchen Zielen Zugriffslisten und Auth Request umgehen.
+  Ein- und Ausschalten braucht jetzt das Recht, Zertifikate zu verwalten.
+- **UniFi DNS (Sicherheit):** Der API-Key wird nur noch über https mit geprüftem Zertifikat oder festgelegtem Fingerprint gesendet
+  (unverschlüsselt nur an `127.0.0.1`, z. B. den UniFi API Guard). Nach einer Änderung der Gateway-URL muss der Key
+  neu eingegeben werden. Fehler und Gateway-Details sehen nur Admins.
+- **CrowdSec (Sicherheit):** Nach einer Änderung der Local-API- oder AppSec-URL muss der Bouncer-Key neu eingegeben werden.
+
+### Upstream
+- **Komplett auf Upstream-`develop` vom 24.12. nachgezogen**, unter anderem: Notizfeld für Hosts und Zugriffslisten,
+  Geoblocking in Zugriffslisten, Load-Balancing (Seite „Upstreams“), Warnung vor dem Abschalten des eigenen Hosts,
+  mehr Details in der Proxy-Host-Tabelle, neue Bausteine für Dialoge, Hinweise und Popover.
+
 ## 2026-12-23
 
 ### Upstream

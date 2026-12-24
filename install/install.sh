@@ -337,7 +337,7 @@ EOF
 EOF
         print_volumes unifi-api-guard '[]' "$GUARD_DATA:/data"
         print_env unifi-api-guard "TZ=$TZ" "GUARD_PROXY_ADDR=127.0.0.1:$GUARD_PROXY_PORT" "GUARD_ADMIN_ADDR=:$GUARD_ADMIN_PORT" \
-            "GUARD_ADMIN_ALLOW=127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+            "GUARD_ADMIN_ALLOW=127.0.0.0/8,::1/128,10.0.0.0/8,192.168.0.0/16,fc00::/7"
         print_keys unifi-api-guard container_name restart image pull_policy network_mode read_only cap_drop security_opt
     fi
 
@@ -1336,7 +1336,7 @@ check_system() {
 apt_install() {
     local missing=() pkg
     for pkg in "$@"; do
-        dpkg-query -W -f='${Status}' "$pkg" 2> /dev/null | grep -q 'install ok installed' || missing+=("$pkg")
+        grep -q 'install ok installed' <<< "$(dpkg-query -W -f='${Status}' "$pkg" 2> /dev/null)" || missing+=("$pkg")
     done
     ((${#missing[@]})) || return 0
     info "Installiere Pakete: ${missing[*]}"
@@ -1493,6 +1493,8 @@ write_file_with_backup() {
     local file=$1 tmp
     tmp=$(mktemp)
     cat > "$tmp"
+    # ältere Installationen legten die Dateien mit 0644 an
+    if [[ "$DRY_RUN" != 1 ]]; then chmod 0600 "$file" "$file".bak-* 2> /dev/null || true; fi
     if [[ -f "$file" ]] && cmp -s "$tmp" "$file"; then
         rm -f "$tmp"
         return 1
@@ -1501,10 +1503,11 @@ write_file_with_backup() {
         local backup
         backup="$file.bak-$(date +%Y%m%d-%H%M%S)"
         cp -a "$file" "$backup"
+        chmod 0600 "$backup" # enthält ggf. Keys und Passwörter
         warn "Vorhandene $(basename "$file") gesichert: $backup"
     fi
     cp "$tmp" "$file"
-    chmod 0644 "$file"
+    chmod 0600 "$file" # enthält ggf. Keys und Passwörter, docker compose läuft als root
     rm -f "$tmp"
     return 0
 }
@@ -1559,7 +1562,7 @@ remove_disabled() {
 # ---------------------------------------------------------------------------------------------------------------
 # Übernahme einer vorhandenen Installation (z. B. community-scripts: /opt/compose.yaml, Projekt „npmplus“)
 # ---------------------------------------------------------------------------------------------------------------
-is_ours() { [[ -f "$1" ]] && head -n3 "$1" | grep -q "$OURS_MARKER"; }
+is_ours() { [[ -f "$1" ]] && grep -q "$OURS_MARKER" <<< "$(head -n3 "$1")"; }
 
 # jq wird zum Lesen vorhandener compose-Dateien gebraucht – auch im Probelauf wirklich installieren (ändert sonst nichts).
 ensure_jq() {
@@ -2250,7 +2253,7 @@ setup_crowdsec_body_limit() {
 }
 
 cs_lapi_ready() { docker exec crowdsec cscli lapi status; }
-cs_bouncer_exists() { docker exec crowdsec cscli bouncers list -o json 2> /dev/null | grep -Eq '"name": *"npmplus"'; }
+cs_bouncer_exists() { grep -Eq '"name": *"npmplus"' <<< "$(docker exec crowdsec cscli bouncers list -o json 2> /dev/null)"; }
 cs_conf_done() {
     grep -Eq '^ENABLED *= *true$' "$1" && grep -Eq '^API_KEY *= *[^[:space:]]+' "$1"
 }
@@ -2269,7 +2272,7 @@ set_conf() {
     rm -f "$tmp"
 }
 
-cs_machine_exists() { docker exec crowdsec cscli machines list -o json 2> /dev/null | grep -Eq '"machineId": *"npmplus-gui"'; }
+cs_machine_exists() { grep -Eq '"machineId": *"npmplus-gui"' <<< "$(docker exec crowdsec cscli machines list -o json 2> /dev/null)"; }
 
 # Falsch nur, wenn die LAPI das Passwort aus der Datei ausdrücklich ablehnt (401), z. B. nach einem erneuten
 # „cscli machines add --force“. Ist die LAPI vom Host nicht erreichbar, gilt der Login als in Ordnung. Das Passwort
@@ -2410,7 +2413,8 @@ cron_command() {
         cmd="{ $(os_upgrade_cmd); } || echo \"Betriebssystem-Update fehlgeschlagen (Exit \$?)\"; $cmd"
     fi
     # shellcheck disable=SC2016 # $(date) und $? wertet erst cron aus
-    printf '[ -f %s ] && [ $(wc -c < %s) -gt 1048576 ] && mv -f %s %s.1; ' "$log" "$log" "$log" "$log"
+    # umask 077: das Log ist nur für root lesbar (Fehlermeldungen können interne Namen enthalten)
+    printf 'umask 077; [ -f %s ] && [ $(wc -c < %s) -gt 1048576 ] && mv -f %s %s.1; ' "$log" "$log" "$log" "$log"
     # shellcheck disable=SC2016
     printf '{ echo "=== Update $(date)"; %s; echo "=== Ende (Exit $?)"; } >> %s 2>&1' "$cmd" "$log"
 }
@@ -2490,6 +2494,7 @@ $CRON_TIME * * * PATH=$CRON_PATH; $cmd"
         chmod 0644 "$CRON_FILE"
         svc_enable_start cron
     fi
+    if [[ "$DRY_RUN" != 1 ]]; then chmod 0600 "$UPDATE_LOG" "$UPDATE_LOG.1" 2> /dev/null || true; fi
     ok "Automatische Updates: täglich ${CRON_TIME_TEXT} Uhr ($where)."
 }
 

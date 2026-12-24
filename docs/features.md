@@ -4,17 +4,19 @@ Installation: [installation.md](installation.md).
 
 Alle Beispiele verwenden Platzhalter (`example.com`, `192.168.1.x`).
 
-## Proxy-Hosts: Beschreibung, Tags und Gruppierung
+## Proxy-Hosts: Notizen, Tags und Gruppierung
 
-- Im Proxy-Host-Dialog gibt es die Felder **Beschreibung** (max. 255 Zeichen) und **Tags** (max. 20, Vorschläge aus
-  den vorhandenen Tags).
-- Die Suche findet auch Beschreibung und Tags. Ein Klick auf einen Tag filtert die Liste danach.
-- **Gruppieren nach:** Gruppe (Verzeichnis), Basis-Domain, Ziel, Tag oder keine. Die Auswahl merkt sich der Browser.
+- Die frühere Hotte-**Beschreibung** ist seit 24.12. Teil von Upstreams **Notizen** (Reiter „Notizen“). Beim Update
+  wurden vorhandene Beschreibungen automatisch übernommen (vor bestehende Notizen gesetzt).
+- Im Proxy-Host-Dialog gibt es außerdem **Tags** (max. 20, Vorschläge aus den vorhandenen Tags).
+- Die Suche findet auch Notizen und Tags. Ein Klick auf einen Tag filtert die Liste danach.
+- **Gruppieren nach:** Gruppe (Upstream-Feld, früher „Verzeichnis“), Basis-Domain, Ziel, Tag oder keine. Die Auswahl
+  merkt sich der Browser.
 - Die Spalte „Quelle“ sortiert nach umgekehrten Domain-Labels, Subdomains einer Domain stehen also beieinander.
 
 ## Proxy-Hosts: kompakte Tabelle und Spalten
 
-- Jeder Host belegt zwei Zeilen: Domains, DNS-Badge und Tags in Zeile 1, Beschreibung und Erstelldatum in Zeile 2
+- Jeder Host belegt zwei Zeilen: Domains, DNS-Badge und Tags in Zeile 1, erste Zeile der Notizen und Erstelldatum in Zeile 2
   (volle Uhrzeit als Tooltip über dem Datum).
 - Über **Spalten** lassen sich Besitzer, Ziel, TLS, Zugriff, Status und ID ausblenden (im Browser gespeichert).
 
@@ -24,7 +26,9 @@ Im Proxy-Host-Dialog steht neben jeder Option im Reiter „Details“ und in den
 (oder Tippen) öffnet eine kurze Erklärung, was die Option in nginx bewirkt und wann sie sinnvoll ist; ein Klick
 daneben schließt sie wieder. Der Schalter daneben wird dabei nicht umgeschaltet. Erklärt werden noindex,
 ACME-Weiterleitung, CrowdSec-Bouncer und AppSec, Request- und Response-Buffering, Komprimierung durch Upstream,
-fancyindex, lokaler DNS-Eintrag (UniFi), X-Frame-Options, Auth Request und Auth-Request-Upstream. Die Texte gibt es auf
+fancyindex, lokaler DNS-Eintrag (UniFi), X-Frame-Options, Auth Request und Auth-Request-Upstream, im Reiter „TLS“
+außerdem Zertifikat, HTTPS erzwingen, HTTP/3, HSTS, HSTS-Subdomains, die mTLS-Optionen, Schlüssel wiederverwenden und
+DNS-Challenge. Der Dialog ist extra breit, damit weniger gescrollt werden muss. Die Texte gibt es auf
 Deutsch und Englisch, andere Sprachen zeigen die englische Fassung.
 
 ## Proxy-Hosts: ACME-Challenges an das Ziel weiterleiten
@@ -35,7 +39,10 @@ Für Dienste, die selbst ein Zertifikat per http-01 anfordern (z. B. Home Assist
 - **Port für ACME-Challenges** (Standard 80): Challenges gehen immer per http an den Ziel-Host auf diesem Port.
 - Ablauf: Eigene Challenges beantwortet NPMplus selbst, alle anderen Tokens gehen an das Ziel. So funktionieren
   die Zertifikate von NPMplus und vom Ziel.
-- Zugriffslisten und Authentifizierung gelten für diesen Pfad nicht.
+- Zugriffslisten und Authentifizierung gelten für diesen Pfad nicht. Deshalb gehen nur reine Challenge-Anfragen
+  (`GET`/`HEAD` auf `/.well-known/acme-challenge/<Token>`, Token aus Buchstaben, Ziffern, `-` und `_`) an das Ziel,
+  immer genau unter diesem Pfad; alles andere beantwortet NPMplus mit 404 bzw. 405.
+- Ein- und Ausschalten und den Port ändern darf nur, wer Zertifikate verwalten darf (wie bei der ACME-Location).
 - Hat der Host eine eigene Location `/.well-known/acme-challenge/` (Upstream-Funktion), gilt diese, der Schalter
   wirkt dann nicht.
 
@@ -65,14 +72,19 @@ Der Key wird in Logs (Konsole, Log-Viewer) maskiert.
 | --- | --- |
 | Aktiviert | Ein/Aus. Beim Ausschalten werden alle von NPMplus angelegten Einträge entfernt. |
 | Gateway-URL | z. B. `https://192.168.1.1` |
-| API-Key | Wird nur geschrieben, nie angezeigt. Leer lassen behält den gespeicherten Key. |
+| API-Key | Wird nur geschrieben, nie angezeigt. Leer lassen behält den gespeicherten Key, außer die Gateway-URL ändert sich: dann muss er neu eingegeben werden. |
 | Site-ID | Leer = Standard-Site |
 | NPMplus-Adresse | LAN-IP von NPMplus, Ziel für Hosts mit „NPMplus-Adresse“ |
 | TTL | Leer oder 0 = Auto (wie in der UniFi-Oberfläche) |
 | TLS prüfen | Zertifikat des Gateways prüfen (aus bei selbstsigniertem Zertifikat) |
 | TLS-Fingerprint | Nur bei „TLS prüfen“ aus: SHA-256-Fingerprint des selbstsignierten Gateway-Zertifikats. NPMplus verbindet sich nur, wenn er passt. Ohne Fingerprint warnt die Seite und zeigt den zuletzt gesehenen zum Übernehmen an (vorher vergleichen, z. B. `openssl s_client -connect 192.168.1.1:443 </dev/null \| openssl x509 -noout -fingerprint -sha256`). |
 
-Darunter stehen alle von NPMplus verwalteten Einträge, Fehler und der Button **„Jetzt synchronisieren“**.
+Der API-Key geht nur über eine geprüfte Verbindung raus: https mit „TLS prüfen“ oder festgelegtem Fingerprint. Ohne
+beides verweigert NPMplus den Abgleich (zeigt aber den Fingerprint zum Übernehmen an). Unverschlüsselt per http oder
+ungeprüft geht der Key nur an `127.0.0.1`, also z. B. an den UniFi API Guard auf demselben Host.
+
+Darunter stehen alle von NPMplus verwalteten Einträge, Fehler und der Button **„Jetzt synchronisieren“**. Fehler,
+Guard-Details und Fingerprint sehen nur Admins.
 
 **Pro Proxy-Host** („Lokaler DNS-Eintrag (UniFi)“): aus, NPMplus-Adresse, Ziel-Host oder eigenes Ziel (IP oder
 Hostname). IPs werden A/AAAA-Einträge, Hostnamen CNAME-Einträge. Wildcard-Domains werden übersprungen.
@@ -89,15 +101,23 @@ können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.
 - Status: grünes/rotes **DNS**-Badge in der Host-Liste, Statuszeile im Proxy-Host-Dialog, Details im Log-Viewer
   unter „NPMplus-Log“.
 
-## Zugriffslisten: Beschreibung und Verwendung
+## Zugriffslisten: Notizen, Verwendung, Details und Abschalten
 
-- Im Zugriffslisten-Dialog gibt es das Feld **Beschreibung** (max. 255 Zeichen). Es steht in der Tabelle unter dem
-  Namen.
+- Die frühere **Beschreibung** ist jetzt Teil der Upstream-**Notizen**; deren erste Zeile steht in der Tabelle unter
+  dem Namen.
+- **Abschalten:** Schalter „Aktiv“ im Zugriffslisten-Dialog oder „Deaktivieren“ im Menü der Tabelle. Eine
+  abgeschaltete Liste bleibt allen Hosts und Locations zugewiesen, wird aber nirgends angewendet, bis sie wieder
+  eingeschaltet wird. Sie ist mit „Abgeschaltet“ markiert.
+- **Pro Host aussetzen:** Im Proxy-Host-Dialog (Reiter „Zugriff“) hat jede zugewiesene Liste einen Pause-Knopf. Die
+  Liste bleibt zugewiesen, gilt für diesen Host aber nicht, bis sie wieder angewendet wird. Die Proxy-Host-Tabelle
+  markiert solche Hosts mit „Ausgesetzt“.
+- **Details:** Das ⓘ neben einer zugewiesenen Liste zeigt Regeln, Benutzer, Länder, Optionen und Notizen, der Stift
+  öffnet die Liste zum Bearbeiten.
 - Die Spalte **Proxy-Hosts** listet die ersten drei Hosts, die die Liste verwenden, z. B. `example.com` oder
   `example.com /admin` bei einer Location. Weitere stehen als „+N weitere“ da, alle im Tooltip. Ein Klick auf eine
   Domain öffnet den Proxy-Host-Dialog.
 - Ohne die Berechtigung, alle Einträge zu sehen, erscheinen nur die eigenen Proxy-Hosts.
-- Die Suche findet Name, Beschreibung und die Domains der verwendenden Hosts.
+- Die Suche findet Name, Notizen und die Domains der verwendenden Hosts.
 
 ## Zertifikate: DNS-Challenge über http.net
 
@@ -182,6 +202,7 @@ Local API erreichbar ist, Bouncer-Key und Machine-Login funktionieren und ob der
     Installer setzt **64 MB mit `partial`**. Angezeigt wird, was CrowdSec gerade verwendet und wann es neu geladen
     wurde. Hohe Limits brauchen RAM im crowdsec-Container (AppSec hält den Body bis zum Limit im Speicher).
 - Bouncer-Key, Captcha-Secret und Machine-Passwort werden nur geschrieben, nie angezeigt, und in Logs maskiert.
+  Ändert sich die Local-API- oder AppSec-URL, muss der Bouncer-Key neu eingegeben werden.
 - **Machine-Login:** Bannen, Entbannen und Alerts brauchen ihn, nur Anzeigen der Bans geht mit dem Bouncer-Key.
   NPMplus liest ihn aus `/opt/npmplus/crowdsec/lapi-credentials.yaml` (im Container `/data/crowdsec/`). Der
   Installer legt ihn an und legt ihn bei `install.sh --update` neu an, wenn CrowdSec das Passwort ablehnt. Von Hand
