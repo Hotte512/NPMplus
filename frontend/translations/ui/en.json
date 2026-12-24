@@ -616,7 +616,7 @@
 	"settings.unifi-dns.sync": "Sync now",
 	"settings.unifi-dns.sync.ok": "Sync finished without errors.",
 	"settings.unifi-dns.tlsFingerprint": "SHA-256 fingerprint of the gateway certificate",
-	"settings.unifi-dns.tlsFingerprint.help": "For self-signed certificates: NPMplus only connects when the certificate has exactly this fingerprint. Empty = no check.",
+	"settings.unifi-dns.tlsFingerprint.help": "For self-signed certificates: NPMplus only connects if the certificate has exactly this fingerprint. Without a fingerprint and without certificate verification the API key is not sent (except to 127.0.0.1, e.g. the UniFi API Guard).",
 	"settings.unifi-dns.tlsFingerprint.use": "Use this fingerprint",
 	"settings.unifi-dns.tlsFingerprint.warning": "The gateway certificate is not verified. An attacker in the LAN could pose as the gateway and capture the API key. Turn on certificate verification or pin the fingerprint. Last seen from the gateway (compare it first, e.g. with openssl):",
 	"settings.unifi-dns.ttl": "TTL (seconds)",

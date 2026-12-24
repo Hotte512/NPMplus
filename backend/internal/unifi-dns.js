@@ -275,16 +275,15 @@ const internalUnifiDns = {
 			.orderBy("domain");
 		const hosts = {};
 		for (const id of visible) if (status.has(id)) hosts[id] = status.get(id);
-		return {
-			enabled: Boolean(config?.enabled),
-			ttl: ttlOf(config),
-			last_error: lastError,
-			records,
-			hosts,
-			guard: await getGuardInfo(config),
+		const result = { enabled: Boolean(config?.enabled), ttl: ttlOf(config), records, hosts };
+		// gateway details (errors, guard version and admin url, certificate) are for admins only
+		if (isAdmin(access)) {
+			result.last_error = lastError;
+			result.guard = await getGuardInfo(config);
 			// lets an admin pin the self-signed certificate of the gateway
-			tls_fingerprint_seen: config?.url && !config.verify_tls ? seenFingerprint(config.url) : "",
-		};
+			result.tls_fingerprint_seen = config?.url && !config.verify_tls ? seenFingerprint(config.url) : "";
+		}
+		return result;
 	},
 };
 

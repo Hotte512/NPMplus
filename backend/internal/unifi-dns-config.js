@@ -52,7 +52,15 @@ const internalUnifiDnsConfig = {
 				throw new errs.ValidationError("The TLS fingerprint must be a SHA-256 fingerprint (64 hex digits)");
 			}
 		}
-		if (api_key) values.api_key = api_key;
+		if (api_key) {
+			values.api_key = api_key;
+		} else if (values.url !== undefined) {
+			// the stored key only goes to the address it was entered for
+			const stored = await db()(TABLE).where({ id: 1 }).first();
+			if (stored?.api_key && stored.url && values.url.replace(/\/+$/u, "") !== stored.url.replace(/\/+$/u, "")) {
+				throw new errs.ValidationError("The gateway URL changed, please enter the API key again");
+			}
+		}
 		if (Object.keys(values).length > 0) await db()(TABLE).where({ id: 1 }).update(values);
 
 		const row = await internalUnifiDnsConfig.get(access);

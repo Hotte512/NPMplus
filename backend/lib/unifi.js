@@ -81,6 +81,32 @@ const policyFor = (domain, target, ttl = 0) => {
 
 const policyValue = (policy) => policy.ipv4Address ?? policy.ipv6Address ?? policy.targetDomain ?? "";
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+
+/**
+ * The api key must not leave the host unprotected: plain http and https without any certificate check are only
+ * accepted for a local endpoint such as the UniFi API Guard on 127.0.0.1
+ *
+ * @param   {Object} config
+ * @returns {String} reason the key may not be sent, "" if it may
+ */
+const insecureTransport = (config) => {
+	let url;
+	try {
+		url = new URL(config.url);
+	} catch {
+		return "UniFi DNS: the gateway URL is invalid";
+	}
+	if (LOOPBACK_HOSTS.has(url.hostname)) return "";
+	if (url.protocol !== "https:") {
+		return "UniFi DNS: the API key is only sent via https (plain http only to 127.0.0.1, e.g. the UniFi API Guard)";
+	}
+	if (!config.verify_tls && !normalizeFingerprint(config.tls_fingerprint)) {
+		return "UniFi DNS: the gateway certificate is not checked; pin its fingerprint or turn on certificate verification";
+	}
+	return "";
+};
+
 /**
  * Minimal client for the dns policies of the UniFi Network integration API
  *
@@ -96,6 +122,14 @@ const createClient = (config) => {
 	let siteId = config.site_id || null;
 
 	const call = async (method, path, body) => {
+		const insecure = insecureTransport(config);
+		if (insecure) {
+			// connect without the key once, so the fingerprint of the gateway can be shown and pinned
+			await request(base, { method: "HEAD", dispatcher: dispatcherFor(config), headersTimeout: 5000 })
+				.then((res) => res.body.dump())
+				.catch(() => {});
+			throw new Error(insecure);
+		}
 		const res = await request(`${base}${path}`, {
 			method,
 			headers: {
@@ -151,4 +185,12 @@ const createClient = (config) => {
 	};
 };
 
-export { createClient, dispatcherFor, normalizeFingerprint, policyFor, policyValue, seenFingerprint };
+export {
+	createClient,
+	dispatcherFor,
+	insecureTransport,
+	normalizeFingerprint,
+	policyFor,
+	policyValue,
+	seenFingerprint,
+};
