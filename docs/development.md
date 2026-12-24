@@ -42,7 +42,7 @@ selten Konflikte haben.
 
 Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`, Hilfsskripte in `tools/`:
 
-- Läuft jede Nacht um 01:17 UTC, bei jedem Push auf `claude/hotte-ci` und manuell (Option `force`).
+- Läuft jede Nacht um 01:17 UTC, bei jedem Push auf `claude/hotte-ci` und manuell (Optionen `force`, `promote`).
 - **`BASE=pinned`** (Standard): baut `claude/hotte-features` genau so, wie er ist. Unveränderter Code wird
   übersprungen, außer sonntags (Auffrischen der Basis-Pakete) und wenn das veröffentlichte Image Alpine-Paket-Updates
   hat (nächtliche Prüfung mit `apk list -u`), damit Sicherheits-Fixes der Pakete innerhalb eines Tages ankommen.
@@ -53,9 +53,18 @@ Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`, 
   wird es veröffentlicht, sonst bleibt das letzte Image und ein Issue wird angelegt. Lokal:
   `tools/smoke-test.sh <image>` (Docker nötig; hinter einem TLS-Proxy dessen CA per `SMOKE_DOCKER_ARGS` mitgeben).
 - Ergebnis: `ghcr.io/hotte512/npmplus:hotte-main`, `:hotte-<tree-hash>` und `:hotte-v<version>`.
+- **Freigabe `hotte-stable`** (Job `promote-stable`, nachts nach dem Build und manuell, `tools/hotte-promote.sh`):
+  Die neueste Version, die mindestens 3 Tage alt ist, wird per `docker buildx imagetools create` (ohne Neubau, gleicher
+  Digest) zu `hotte-stable`, dazu der Git-Tag `hotte-stable-v<version>` für den Update-Hinweis im Footer.
+  Automatisch wird nie zurückgestuft. Manuell (Actions › Hotte Sync Build › Run workflow, Feld `promote`):
+  `now` gibt sofort die neueste Version frei (Sicherheits-Fix), eine Version wie `2026.12.24-2` gibt genau diese frei,
+  auch eine ältere (Rückkehr; neuere `hotte-stable-v*`-Tags werden dabei entfernt). Ein offenes Issue mit
+  `[hold stable]` im Titel hält die automatische Freigabe an, z. B. wenn auf `main` ein Fehler aufgefallen ist.
+  Lokal prüfen: `DRY_RUN=1 IMAGE=ghcr.io/hotte512/npmplus GITHUB_REPOSITORY=Hotte512/NPMplus tools/hotte-promote.sh`.
 - Hotte-Version: `JJJJ.MM.TT-N`, Build-Datum (Berlin) und laufende Nummer am Tag. Der Build schreibt sie samt
   Upstream-Stand als `hotte` in beide `package.json` und setzt nach dem Veröffentlichen den Git-Tag `hotte-v<version>`
-  auf den gebauten Feature-Commit. Die Update-Prüfung im Footer vergleicht mit dem neuesten dieser Tags. Das Feld
+  auf den gebauten Feature-Commit. Die Update-Prüfung im Footer vergleicht je nach `HOTTE_CHANNEL` (setzt der Installer) mit dem neuesten
+  `hotte-stable-v*` (stable), `hotte-v*` (main) oder gar nicht (feste Version). Das Feld
   `version` bleibt `<basis>-<commit>-hotte`.
 - Geplante Workflows laufen nur auf dem Standard-Branch des Forks, deshalb muss `claude/hotte-ci` Standard bleiben.
 

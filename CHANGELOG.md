@@ -3,6 +3,19 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-25
+
+### Neu
+- **Freigabekanal `hotte-stable`:** Neue Builds werden erst nach 3 Tagen als `hotte-stable` freigegeben, das
+  nächtliche Update holt standardmäßig nur diese. Mit `CHANNEL=main` gibt es jeden Build sofort, mit
+  `CHANNEL=<Version>` bleibt der Host fest auf einer Version (auch zum Zurückgehen). Sicherheits-Builds lassen sich
+  sofort freigeben, ein Issue mit `[hold stable]` hält die Freigabe an. Der Footer zeigt den Kanal.
+- Installer: `GUARD_ADMIN_ALLOW_DOCKER=yes` macht die Guard-Admin-Oberfläche wieder aus Docker-Netzen erreichbar
+  (`no` schaltet es ab, wirkt auch auf vorhandene Installationen).
+
+### Geändert
+- Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
+
 ## 2026-12-24
 
 ### Neu

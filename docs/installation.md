@@ -66,6 +66,8 @@ Fragen (Dialog per `whiptail`, Vorgabe in Klammern):
 | `TAKEOVER` | nur wenn eine andere Installation gefunden wird: übernehmen (`no` = Abbruch ohne Änderung) |
 | `OLD_COMPOSE` | optional: Pfad einer fremden `compose.yaml`, die übernommen werden soll (sonst automatische Suche) |
 | `IMPORT_FROM` | optional: weitere Dienste aus einer anderen compose-Datei in die vorhandene Installation holen (siehe unten) |
+| `CHANNEL` | Image-Kanal: `stable` (freigegeben, Vorgabe), `main` (neuester Build) oder eine feste Version wie `2026.12.24-2`, siehe „Kanäle“ |
+| `GUARD_ADMIN_ALLOW_DOCKER` | Guard-Admin-Oberfläche auch aus Docker-Netzen (`172.16.0.0/12`) erreichbar (`no`), siehe „Sicherheit“ |
 
 ### Ohne Rückfragen
 
@@ -118,7 +120,7 @@ dieselben Daten weiterverwendet werden.
    (ohne `-v`, die Daten liegen ohnehin in `/opt/…`), alte Update-Cronjobs entfernen, die die alte Datei aufrufen
    (Sicherung der Crontab unter `/root/npmplus-hotte-backup-<Zeit>/`), dann NPMplus · Hotte mit
    `/opt/npmplus-hotte/compose.yaml` starten. Projekt- und Containernamen bleiben `npmplus`.
-5. Kontrolle: `https://<IP>:81`, Login wie bisher; `docker ps` zeigt `ghcr.io/hotte512/npmplus:hotte-main`.
+5. Kontrolle: `https://<IP>:81`, Login wie bisher; `docker ps` zeigt `ghcr.io/hotte512/npmplus:hotte-stable`.
    Das alte NPMplus-Image wird danach gelöscht (der Rückweg lädt es bei Bedarf neu).
 
 Speichert die alte Installation ihre Daten nicht unter `/opt/npmplus`, bricht der Installer ab, ohne etwas zu
@@ -206,6 +208,36 @@ IMPORT_FROM=/opt/compose.yaml.disabled-by-npmplus-hotte-<Zeit> \
 Danach läuft der normale Ablauf: Fragen mit den bisherigen Antworten als Vorgabe, `compose.yaml` neu schreiben
 (alte Fassung als `.bak-<Zeit>`), Container starten. Die Zusammenfassung nennt die importierten Dienste.
 
+## Kanäle: stable, main oder feste Version
+
+Jeder Build landet zuerst als `hotte-main` (und `hotte-v<Version>`). Zu **`hotte-stable`** wird ein Build erst, wenn
+er **3 Tage** alt ist; bis dahin fallen Fehler auf, ohne dass sie nachts auf alle Hosts kommen. Wichtige
+Sicherheits-Builds lassen sich im Workflow sofort freigeben (siehe docs/development.md).
+
+| `CHANNEL` | Image | Das nächtliche Update holt … |
+| --- | --- | --- |
+| `stable` (Vorgabe) | `hotte-stable` | die zuletzt freigegebene Version |
+| `main` | `hotte-main` | jeden neuen Build sofort |
+| `2026.12.24-2` | `hotte-v2026.12.24-2` | nichts Neues (fest auf diese Version, z. B. zum Zurückgehen) |
+
+Der Kanal steht in der `compose.yaml` (Kopfzeile `# Optionen: … CHANNEL=…`) und bleibt bei jedem weiteren Lauf, bis
+er mit `CHANNEL=` geändert wird. Installationen ohne Angabe (vor dem 24.12.) wechseln beim nächsten
+`install.sh --update` auf `stable`. Der Footer zeigt den Kanal hinter der Version, „Update verfügbar“ vergleicht mit
+dem passenden Kanal.
+
+**Neuesten Build von Hand testen**, z. B. um einen Fehler nachzustellen, und danach zurück:
+
+```bash
+CHANNEL=main MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+```
+
+```bash
+CHANNEL=stable MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+```
+
+Solange `main` eingestellt ist, holt auch das nächtliche Update jeden neuen Build. Mit `CHANNEL=<Version>` geht es
+auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository bzw. im Changelog).
+
 ## Erneut ausführen, Updates, Deinstallation
 
 - **Erneut ausführen** ist gefahrlos, z. B. um CrowdSec oder den Guard nachträglich zu aktivieren. Die bisherige
@@ -273,6 +305,20 @@ Danach läuft der normale Ablauf: Fragen mit den bisherigen Antworten als Vorgab
 
 - **Port 81** (NPMplus-Oberfläche) und **Port 8091** (Guard-Admin) nur aus dem LAN bzw. Admin-Netz erreichbar
   machen, nie per Portweiterleitung ins Internet. Ins Internet gehören nur 80 und 443.
+- Die Guard-Admin-Oberfläche (Port 8091) nimmt nur Anfragen aus Heimnetzen und von lokal an (`GUARD_ADMIN_ALLOW`:
+  `127.0.0.0/8`, `10.0.0.0/8`, `192.168.0.0/16`, IPv6 `::1`, `fc00::/7`). Docker-Netze (`172.16.0.0/12`) sind seit 24.12.
+  bei Neuinstallationen ausgeschlossen, damit andere Container auf dem Host sie nicht aufrufen können. Wer sie aus
+  einem Container braucht (z. B. ein Monitoring- oder Dashboard-Container) oder dessen Heimnetz selbst
+  `172.16.x.x`–`172.31.x.x` nutzt, schaltet sie wieder ein; mit `no` wieder aus. Das wirkt auch auf eine vorhandene
+  Installation:
+
+  ```bash
+  GUARD_ADMIN_ALLOW_DOCKER=yes MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+  ```
+
+  Installationen von vor dem 24.12. behalten ihre bisherige Liste (mit `172.16.0.0/12`), bis `GUARD_ADMIN_ALLOW_DOCKER=no`
+  gesetzt wird. Eine eigene Liste geht auch direkt in der `compose.yaml` (`GUARD_ADMIN_ALLOW`), sie bleibt bei Updates
+  erhalten.
 - Der Guard-Proxy lauscht nur auf `127.0.0.1:8090`; andere Geräte im LAN erreichen ihn nicht. Soll er auch für
   andere Anwendungen (z. B. Home Assistant) da sein, `GUARD_PROXY_ADDR` anpassen und pro Key die erlaubten IPs setzen.
 - CrowdSec-LAPI und -AppSec sind nur lokal (`127.0.0.1:8080`, `127.0.0.1:7422`) veröffentlicht. Werden Signale an die
