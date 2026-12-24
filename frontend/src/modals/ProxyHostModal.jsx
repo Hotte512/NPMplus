@@ -168,7 +168,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	};
 
 	return (
-		<Modal backdrop={canManage && "static"}>
+		<Modal backdrop={canManage && "static"} size="xl">
 			<Modal.Header>
 				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "proxy-host" }} />
 			</Modal.Header>
