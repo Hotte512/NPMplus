@@ -67,6 +67,13 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	// local dns records apply to the whole LAN, the backend only lets admins change them
 	const canEditUnifiDns = Boolean(currentUser?.npmplusIsAdmin);
+	// passing acme challenges lets the upstream get certificates, the backend asks for certificate rights
+	const canManageCertificates = hasPermission(
+		"certificates",
+		"manage",
+		currentUser?.permissions,
+		currentUser?.npmplusIsAdmin,
+	);
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [advVisible, setAdvVisible] = useState(false);
 
@@ -456,6 +463,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																					})}
 																					type="checkbox"
 																					disabled={
+																						!canManageCertificates ||
 																						!["http", "https"].includes(
 																							form.values.forwardScheme,
 																						)
@@ -490,6 +498,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																					style={{ width: "6rem" }}
 																					placeholder="80"
 																					{...field}
+																					disabled={!canManageCertificates}
 																				/>
 																			</span>
 																		</div>

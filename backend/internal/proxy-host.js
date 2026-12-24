@@ -57,6 +57,13 @@ const replaceLocationsAndAccessLists = async (trx, proxyHostId, data) => {
 	}
 };
 
+// passing acme challenges to the upstream lets it obtain certificates for the domains of the host,
+// so like overriding the acme location (upstream) it needs the permission to manage certificates
+const checkAcmePassthrough = (access, data, existingData = {}) => {
+	const target = (item) => (item.npmplus_acme_passthrough ? (item.npmplus_acme_passthrough_port ?? 80) : null);
+	if (target({ ...existingData, ...data }) !== target(existingData)) access.can("certificates:manage");
+};
+
 const cleanForwardOptions = (item) => {
 	const scheme = item.forward_scheme ?? "http";
 	if ("npmplus_acme_passthrough" in item && !["http", "https"].includes(scheme)) {
@@ -104,6 +111,7 @@ const internalProxyHost = {
 		access.can("proxy_hosts:manage");
 		internalHost.checkCustomConfig(access, thisData);
 		internalHost.checkForwardTarget(access, thisData);
+		checkAcmePassthrough(access, thisData);
 
 		if (hasDuplicateDomains(thisData.domain_names)) {
 			throw new errs.ValidationError("Domain names need to be unique");
@@ -216,6 +224,7 @@ const internalProxyHost = {
 		access.can("proxy_hosts:manage");
 		internalHost.checkCustomConfig(access, thisData, existingRow);
 		internalHost.checkForwardTarget(access, thisData, existingRow);
+		checkAcmePassthrough(access, thisData, existingRow);
 		internalUnifiDns.assertHostChangeAllowed(access, thisData, existingRow);
 
 		// Get a list of the domain names and check each of them against existing records
