@@ -4,7 +4,7 @@
 
 Eigene Variante von [NPMplus](https://github.com/ZoeyVid/NPMplus) (Reverse-Proxy mit Weboberfläche, Fork des
 Nginx Proxy Manager) mit zusätzlichen Funktionen für Homelab und UniFi-Netze. Fertiges Docker-Image:
-`ghcr.io/hotte512/npmplus:hotte-main`.
+`ghcr.io/hotte512/npmplus:hotte-stable` (freigegeben nach 3 Tagen; neuester Build: `:hotte-main`).
 
 > **English:** A community build of NPMplus with extra features: tags/descriptions for proxy hosts, a log viewer,
 > local DNS records on UniFi gateways (optionally through the permission proxy
@@ -56,7 +56,7 @@ für Guard und CrowdSec. Ein bestehendes NPMplus lässt sich umstellen, indem nu
 ```yaml
 services:
   npmplus:
-    image: ghcr.io/hotte512/npmplus:hotte-main
+    image: ghcr.io/hotte512/npmplus:hotte-stable
     pull_policy: always
 ```
 

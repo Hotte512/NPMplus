@@ -9,6 +9,8 @@
 #   TZ=Europe/Berlin ACME_EMAIL= UNIFI_GUARD=yes|no CROWDSEC=yes|no AUTO_UPDATE=yes|no AUTO_OS_UPDATE=yes|no
 #   INSTALL_DIR=/opt/npmplus-hotte TAKEOVER=yes|no OLD_COMPOSE=/pfad/zur/alten/compose.yaml
 #   IMPORT_FROM=/pfad/zu/anderer/compose.yaml (weitere Dienste daraus in die vorhandene Installation holen)
+#   CHANNEL=stable|main|<Version> (Image: freigegeben, neuester Build oder fest eine Version wie 2026.12.24-2)
+#   GUARD_ADMIN_ALLOW_DOCKER=yes|no (Guard-Admin-Oberfläche auch aus Docker-Netzen 172.16.0.0/12 erreichbar)
 # DRY_RUN=1 zeigt nur die erzeugte compose.yaml und die geplanten Schritte, ohne etwas zu verändern (übernommene Werte
 # als ***, SHOW_VALUES=1 zeigt sie; fehlt jq zum Lesen einer vorhandenen compose.yaml, wird es trotzdem installiert).
 #
@@ -33,7 +35,8 @@ unset LANGUAGE
 # ---------------------------------------------------------------------------------------------------------------
 # Feste Werte
 # ---------------------------------------------------------------------------------------------------------------
-readonly NPMPLUS_IMAGE="ghcr.io/hotte512/npmplus:hotte-main"
+readonly NPMPLUS_REPO="ghcr.io/hotte512/npmplus"
+NPMPLUS_IMAGE="$NPMPLUS_REPO:hotte-stable" # Tag nach CHANNEL, siehe resolve_channel
 readonly GUARD_IMAGE="ghcr.io/hotte512/unifi-api-guard:latest"
 readonly CROWDSEC_IMAGE="docker.io/crowdsecurity/crowdsec:latest"
 readonly NPMPLUS_DATA="/opt/npmplus"
@@ -57,6 +60,9 @@ readonly CROWDSEC_BODY_MARK="npmplus/body-limit: Body-Limit aus NPMplus"
 readonly GUARD_UID=65532
 readonly GUARD_PROXY_PORT=8090
 readonly GUARD_ADMIN_PORT=8091
+# Admin-Oberfläche des Guards: Heimnetze und lokal; Docker-Netze (172.16.0.0/12) nur mit GUARD_ADMIN_ALLOW_DOCKER=yes
+readonly GUARD_ADMIN_ALLOW_LAN="127.0.0.0/8,::1/128,10.0.0.0/8,192.168.0.0/16,fc00::/7"
+readonly GUARD_DOCKER_NETS="172.16.0.0/12"
 readonly CRON_FILE="/etc/cron.d/npmplus-hotte" # Debian/Ubuntu
 readonly CRONTAB_ALPINE="/etc/crontabs/root"  # Alpine: busybox crond liest /etc/cron.d nicht
 readonly CRON_MARK_BEGIN="# >>> npmplus-hotte"
@@ -73,6 +79,7 @@ OS_RELEASE_FILE="${OS_RELEASE_FILE:-/etc/os-release}"
 DRY_RUN="${DRY_RUN:-0}"
 NONINTERACTIVE="${NONINTERACTIVE:-0}"
 MODE="${MODE:-install}"
+CHANNEL="${CHANNEL:-}" # stable, main oder eine Version, siehe resolve_channel
 
 # Übernahme einer vorhandenen Installation (siehe detect_existing)
 OLD_COMPOSE="${OLD_COMPOSE:-}"
@@ -254,7 +261,7 @@ print_list() {
 generate_compose() {
     cat << EOF
 # NPMplus · Hotte – $OURS_MARKER (bei erneutem Lauf überschrieben, alte Fassung als .bak-<Zeit>)
-# Optionen: UNIFI_GUARD=$UNIFI_GUARD CROWDSEC=$CROWDSEC
+# Optionen: UNIFI_GUARD=$UNIFI_GUARD CROWDSEC=$CROWDSEC CHANNEL=$CHANNEL
 # Vorlage mit allen Kommentaren: https://github.com/Hotte512/NPMplus/blob/claude/hotte-ci/deploy/compose.yaml
 EOF
     # ohne Pfad/Zeit, damit ein erneuter Lauf dieselbe Datei erzeugt
@@ -299,6 +306,7 @@ EOF
     cat << EOF
     environment:
       - "TZ=$TZ"
+      - "HOTTE_CHANNEL=$CHANNEL" # Update-Hinweis im Footer passend zum Kanal
 EOF
     if [[ -n "$ACME_EMAIL" ]]; then
         printf '      - "ACME_EMAIL=%s"\n' "$ACME_EMAIL"
@@ -337,7 +345,7 @@ EOF
 EOF
         print_volumes unifi-api-guard '[]' "$GUARD_DATA:/data"
         print_env unifi-api-guard "TZ=$TZ" "GUARD_PROXY_ADDR=127.0.0.1:$GUARD_PROXY_PORT" "GUARD_ADMIN_ADDR=:$GUARD_ADMIN_PORT" \
-            "GUARD_ADMIN_ALLOW=127.0.0.0/8,::1/128,10.0.0.0/8,192.168.0.0/16,fc00::/7"
+            "GUARD_ADMIN_ALLOW=$(guard_admin_allow_default)"
         print_keys unifi-api-guard container_name restart image pull_policy network_mode read_only cap_drop security_opt
     fi
 
@@ -426,6 +434,45 @@ probe_helper_limits() {
     else
         info "Docker kann hier keine Speichergrenze setzen, crowdsec-helper läuft ohne."
     fi
+}
+
+# Kanal des NPMplus-Images: CHANNEL, sonst der Kanal der vorhandenen compose.yaml, sonst stable.
+# stable = von der CI freigegeben (nach 3 Tagen), main = neuester Build, <Version> = fest diese Version.
+resolve_channel() {
+    local prev=""
+    if [[ -n "${COMPOSE_FILE:-}" ]] && is_ours "$COMPOSE_FILE"; then
+        prev=$(sed -n 's/^# Optionen:.* CHANNEL=\([^ ]*\).*$/\1/p' "$COMPOSE_FILE" | head -n1)
+    fi
+    CHANNEL=${CHANNEL:-${prev:-stable}}
+    CHANNEL=${CHANNEL#v}
+    case "$CHANNEL" in
+        stable | main) NPMPLUS_IMAGE="$NPMPLUS_REPO:hotte-$CHANNEL" ;;
+        [0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]-[0-9]*) NPMPLUS_IMAGE="$NPMPLUS_REPO:hotte-v$CHANNEL" ;;
+        *) die "CHANNEL '$CHANNEL' unbekannt (stable, main oder eine Version wie 2026.12.24-2)." ;;
+    esac
+    if [[ -n "$prev" && "$prev" != "$CHANNEL" ]]; then
+        info "Kanal: $prev -> $CHANNEL ($NPMPLUS_IMAGE)"
+    fi
+}
+
+# Vorgabe für GUARD_ADMIN_ALLOW; GUARD_ADMIN_ALLOW_DOCKER=yes|no ändert auch einen übernommenen Wert
+guard_admin_allow_default() {
+    if [[ "${GUARD_ADMIN_ALLOW_DOCKER:-no}" == yes ]]; then
+        printf '%s,%s' "$GUARD_ADMIN_ALLOW_LAN" "$GUARD_DOCKER_NETS"
+    else
+        printf '%s' "$GUARD_ADMIN_ALLOW_LAN"
+    fi
+}
+apply_guard_admin_allow_docker() {
+    [[ -n "${GUARD_ADMIN_ALLOW_DOCKER:-}" ]] || return 0
+    [[ "$GUARD_ADMIN_ALLOW_DOCKER" =~ ^(yes|no)$ ]] || die "GUARD_ADMIN_ALLOW_DOCKER muss yes oder no sein."
+    [[ -n "$CARRY_JSON" ]] || return 0
+    CARRY_JSON=$(jq -c --arg net "$GUARD_DOCKER_NETS" --arg on "$GUARD_ADMIN_ALLOW_DOCKER" '
+        (.services["unifi-api-guard"].environment.GUARD_ADMIN_ALLOW // null) as $v
+        | if $v == null then . else
+            ($v | split(",") | map(select(. != "" and . != $net)) + (if $on == "yes" then [$net] else [] end)
+                | join(",")) as $n
+            | .services["unifi-api-guard"].environment.GUARD_ADMIN_ALLOW = $n end' <<< "$CARRY_JSON")
 }
 
 carry_or_empty() { if [[ -n "$CARRY_JSON" ]]; then printf '%s' "$CARRY_JSON"; else printf '{}'; fi; }
@@ -534,6 +581,9 @@ review_compose_changes() {
     # vom Installer gewollte Änderungen: altes Spool-Verzeichnis des Helfers, LOGROTATE beim Abwählen von CrowdSec
     allowed='[["services","crowdsec-helper","volumes","/spool"],["services","npmplus","volumes","'"$NPMPLUS_SPOOL_TARGET"'"]'
     [[ "$CROWDSEC" == yes ]] || allowed+=',["services","npmplus","environment","LOGROTATE"]'
+    # bewusst geändert: Image-Kanal (CHANNEL) und ggf. GUARD_ADMIN_ALLOW (GUARD_ADMIN_ALLOW_DOCKER)
+    allowed+=',["services","npmplus","image"],["services","npmplus","environment","HOTTE_CHANNEL"]'
+    [[ -n "${GUARD_ADMIN_ALLOW_DOCKER:-}" ]] && allowed+=',["services","unifi-api-guard","environment","GUARD_ADMIN_ALLOW"]'
     allowed+=']'
     losses=$(jq -rn --argjson old "$OLD_JSON" --argjson new "$new" --argjson allowed "$allowed" "$LOSS_JQ")
     [[ -n "$losses" ]] || return 0
@@ -1757,7 +1807,7 @@ analyze_old_json() {
     # environment als Liste {key, value} (compose liefert eine Map, ältere Fassungen evtl. eine Liste)
     local envdef='def envlist: if type == "array" then map(. as $e | ($e | index("=")) as $i
         | if $i then {key: $e[:$i], value: $e[$i + 1:]} else {key: $e, value: null} end) else to_entries end;'
-    local skip='["TZ", "ACME_EMAIL", "LOGROTATE", "INITIAL_ADMIN_EMAIL", "INITIAL_ADMIN_PASSWORD"]'
+    local skip='["TZ", "ACME_EMAIL", "LOGROTATE", "INITIAL_ADMIN_EMAIL", "INITIAL_ADMIN_PASSWORD", "HOTTE_CHANNEL"]'
     OLD_TZ=$(jq_old "$envdef"' [.services[$s].environment // {} | envlist[] | select(.key == "TZ") | .value][0] // empty' --arg s "$s")
     OLD_ACME_EMAIL=$(jq_old "$envdef"' [.services[$s].environment // {} | envlist[] | select(.key == "ACME_EMAIL") | .value][0] // empty' --arg s "$s")
     OLD_LOGROTATE=$(jq_old "$envdef"' [.services[$s].environment // {} | envlist[] | select(.key == "LOGROTATE" and .value != null and .value != "" and .value != "false")
@@ -2534,6 +2584,8 @@ update_compose() {
     UNIFI_GUARD=$([[ -n "$OLD_GUARD_SVC" ]] && echo yes || echo no)
     CROWDSEC=$([[ -n "$OLD_CROWDSEC_SVC" ]] && echo yes || echo no)
     [[ "$TZ" =~ ^[A-Za-z0-9_+/-]+$ ]] || die "TZ '$TZ' aus $COMPOSE_FILE ist ungültig."
+    resolve_channel
+    apply_guard_admin_allow_docker
     filter_extra_services
     probe_helper_limits
     validate_compose
@@ -2598,6 +2650,7 @@ print_plan() {
     info "Geplante Installation"
     cat << EOF
    System:                $OS_NAME ($OS_FAMILY, Init: $INIT)
+   Image:                 $NPMPLUS_IMAGE (CHANNEL=$CHANNEL)
    Zeitzone:              $TZ
    ACME-E-Mail:           ${ACME_EMAIL:-(keine)}
    UniFi API Guard:       $UNIFI_GUARD
@@ -2740,6 +2793,8 @@ main() {
     fi
     detect_existing
     collect_options
+    resolve_channel
+    apply_guard_admin_allow_docker
     filter_extra_services
     print_plan
 

@@ -18,7 +18,7 @@ services:
   npmplus:
     container_name: npmplus
     restart: unless-stopped
-    image: ghcr.io/hotte512/npmplus:hotte-main
+    image: ghcr.io/hotte512/npmplus:hotte-stable # neuester Build: hotte-main, feste Version: hotte-v<Version>
     pull_policy: always
     network_mode: host # Pflicht für CrowdSec und den Guard auf 127.0.0.1
     cap_drop:
@@ -64,7 +64,7 @@ services:
 #      - "TZ=Europe/Berlin"
 #      - "GUARD_PROXY_ADDR=127.0.0.1:8090" # Proxy nur lokal, also nur für NPMplus auf diesem Host
 #      - "GUARD_ADMIN_ADDR=:8091" # Admin-Oberfläche, nur aus dem LAN freigeben
-#      - "GUARD_ADMIN_ALLOW=127.0.0.0/8,::1/128,10.0.0.0/8,192.168.0.0/16,fc00::/7"
+#      - "GUARD_ADMIN_ALLOW=127.0.0.0/8,::1/128,10.0.0.0/8,192.168.0.0/16,fc00::/7" # aus Docker-Netzen: ,172.16.0.0/12 anhängen
 # <<< optional: unifi-api-guard
 
 # >>> optional: crowdsec

@@ -6,7 +6,7 @@ A community build of [NPMplus](https://github.com/ZoeyVid/NPMplus) (a reverse pr
 Nginx Proxy Manager) with extra features for homelabs and UniFi networks: tags and descriptions for proxy hosts, a
 log viewer, local DNS records on UniFi gateways (optionally through the permission proxy
 [UniFi API Guard](https://github.com/Hotte512/unifi-api-guard)), ACME pass-through and an http.net DNS provider.
-Ready-made Docker image: `ghcr.io/hotte512/npmplus:hotte-main`.
+Ready-made Docker image: `ghcr.io/hotte512/npmplus:hotte-stable` (released after 3 days; newest build: `:hotte-main`).
 
 There is a one-line installer for Proxmox LXC with optional CrowdSec and UniFi API Guard, see
 [docs/installation.md](docs/installation.md) (German). The docs are in German; issues in English are welcome.
@@ -55,7 +55,7 @@ for the Guard and CrowdSec. An existing NPMplus can be switched over by just swa
 ```yaml
 services:
   npmplus:
-    image: ghcr.io/hotte512/npmplus:hotte-main
+    image: ghcr.io/hotte512/npmplus:hotte-stable
     pull_policy: always
 ```
 
