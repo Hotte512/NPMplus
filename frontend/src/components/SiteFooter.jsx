@@ -67,6 +67,12 @@ export function SiteFooter() {
 								<a href={changelog} className="link-secondary" target="_blank" rel="noopener">
 									Hotte {version}
 								</a>
+								{versionData?.channel && versionData.channel !== "main" ? (
+									<span className="text-secondary">
+										{" "}
+										({versionData.channel === "stable" ? "stable" : <T id="footer.hotte-pinned" />})
+									</span>
+								) : null}
 							</li>
 							<li className="list-inline-item">
 								<T

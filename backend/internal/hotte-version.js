@@ -4,7 +4,11 @@ import pjson from "../package.json" with { type: "json" };
 // set by the Hotte build: { version: "2026.12.16-1", upstream: "develop-b7ef3386" }
 const local = pjson.hotte ?? {};
 const VERSION = /^hotte-v(?<year>\d{4})\.(?<month>\d{2})\.(?<day>\d{2})-(?<build>\d+)$/u;
-const TAGS_URL = "https://api.github.com/repos/Hotte512/NPMplus/git/matching-refs/tags/hotte-v";
+const TAGS_URL = "https://api.github.com/repos/Hotte512/NPMplus/git/matching-refs/tags/";
+// image channel set by the installer: stable (released after 3 days), main (newest build) or a fixed version
+const CHANNEL = (process.env.HOTTE_CHANNEL || "main").trim();
+// stable compares with hotte-stable-v<version>, main with hotte-v<version>, a fixed version with nothing
+const TAG_PREFIX = { stable: "hotte-stable-v", main: "hotte-v" }[CHANNEL] ?? null;
 
 /**
  * "2026.12.16-1" => sortable number, null if it is not a Hotte version
@@ -30,16 +34,16 @@ const internalHotteVersion = {
 	 */
 	get: async () => {
 		const current = local.version || pjson.version;
-		if (rank(current) !== null && Date.now() >= internalHotteVersion.next_fetch_time) {
+		if (TAG_PREFIX && rank(current) !== null && Date.now() >= internalHotteVersion.next_fetch_time) {
 			internalHotteVersion.next_fetch_time = Date.now() + internalHotteVersion.retry_timeout;
 			try {
-				const response = await fetch(TAGS_URL, {
+				const response = await fetch(`${TAGS_URL}${TAG_PREFIX}`, {
 					headers: { "User-Agent": `NPMplus-Hotte/${current}` },
 					signal: AbortSignal.timeout(10000),
 				});
 				if (!response.ok) throw new Error(`Status code: ${response.status}`);
 				const versions = (await response.json())
-					.map((ref) => ref.ref?.replace("refs/tags/hotte-v", ""))
+					.map((ref) => ref.ref?.replace(`refs/tags/${TAG_PREFIX}`, ""))
 					.filter((version) => rank(version) !== null)
 					.sort((a, b) => rank(b) - rank(a));
 				internalHotteVersion.latest = versions[0] ?? null;
@@ -55,6 +59,7 @@ const internalHotteVersion = {
 			latest: latest ?? "unknown",
 			update_available: Boolean(latest) && rank(current) !== null && rank(latest) > rank(current),
 			upstream: local.upstream ?? "",
+			channel: CHANNEL,
 		};
 	},
 };

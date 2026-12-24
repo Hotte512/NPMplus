@@ -33,6 +33,11 @@
 			"type": "string",
 			"description": "Upstream state the Hotte build is based on",
 			"example": "develop-b7ef3386"
+		},
+		"channel": {
+			"type": "string",
+			"description": "Image channel of the Hotte build: stable, main or a fixed version",
+			"example": "stable"
 		}
 	}
 }

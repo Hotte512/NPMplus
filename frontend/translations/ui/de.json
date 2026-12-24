@@ -368,6 +368,7 @@
 	"footer.github": "Repository auf Github",
 	"footer.github-fork": "Fork me on Github",
 	"footer.hotte-based-on": "basiert auf {npmplus} von {author}",
+	"footer.hotte-pinned": "fest",
 	"footer.theme-by": "Theme von",
 	"form.unsaved-changes": "Ungespeicherte Änderungen verwerfen?",
 	"host.auth-request": "Auth Request",
