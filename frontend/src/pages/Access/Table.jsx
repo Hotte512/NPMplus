@@ -1,4 +1,4 @@
-import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconPower, IconTrash } from "@tabler/icons-react";
 import {
 	createColumnHelper,
 	createPaginatedRowModel,
@@ -39,7 +39,17 @@ const features = tableFeatures({
 	},
 });
 
-export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, onNew, groupBy, renderGroupLabel }) {
+export default function Table({
+	data,
+	isFetching,
+	isFiltered,
+	onEdit,
+	onDelete,
+	onToggle,
+	onNew,
+	groupBy,
+	renderGroupLabel,
+}) {
 	const columnHelper = createColumnHelper();
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
@@ -66,6 +76,11 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 				return (
 					<>
 						<ValueWithDateFormatter value={value.name} createdOn={value.createdOn} />
+						{value.npmplusEnabled === false ? (
+							<span className="badge bg-orange-lt mt-1">
+								<T id="access-list.switched-off" />
+							</span>
+						) : null}
 						{firstLine(value.npmplusNotes) ? (
 							<div className="small text-secondary mt-1 text-truncate">
 								{firstLine(value.npmplusNotes)}
@@ -174,6 +189,22 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 										data={{ id: info.row.original.id }}
 									/>
 								</span>
+								<button
+									type="button"
+									className="dropdown-item"
+									onClick={() =>
+										onToggle?.(info.row.original.id, info.row.original.npmplusEnabled === false)
+									}
+								>
+									<IconPower size={16} />
+									<T
+										id={
+											info.row.original.npmplusEnabled === false
+												? "action.enable"
+												: "action.disable"
+										}
+									/>
+								</button>
 								<button
 									type="button"
 									className="dropdown-item"

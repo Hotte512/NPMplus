@@ -1,11 +1,11 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import { deleteAccessList } from "src/api/backend";
+import { deleteAccessList, updateAccessList } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
 import { useAccessLists } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showAccessListModal, showDeleteConfirmModal } from "src/modals";
-import { showObjectSuccess } from "src/notifications";
+import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
 export default function TableWrapper() {
@@ -88,6 +88,14 @@ export default function TableWrapper() {
 					isFetching={isFetching}
 					isFiltered={search}
 					onEdit={(id) => showAccessListModal(id)}
+					onToggle={async (id, enabled) => {
+						try {
+							await updateAccessList({ id, npmplusEnabled: enabled });
+							showObjectSuccess("access-list", enabled ? "enabled" : "disabled");
+						} catch (err) {
+							showError(<T id={err.message} />);
+						}
+					}}
 					onDelete={(id) => {
 						const accessList = data?.find((item) => item.id === id);
 						showDeleteConfirmModal({

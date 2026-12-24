@@ -101,6 +101,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			npmplusGroup: data?.npmplusGroup,
 			npmplusNotes: data?.npmplusNotes,
 			npmplusTags: data?.npmplusTags ?? [],
+			npmplusAccessListSuspended: data?.npmplusAccessListSuspended ?? [],
 			npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 			npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 			npmplusMtlsBypassAuthRequest: data?.npmplusMtlsBypassAuthRequest,
@@ -953,6 +954,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 														disabled={!canManage}
 														name="npmplusAccessListIds"
 														typeFieldName="npmplusAccessListType"
+														suspendName="npmplusAccessListSuspended"
 														authRequest={values.npmplusAuthRequest}
 													/>
 												</div>

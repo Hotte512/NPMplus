@@ -53,6 +53,7 @@ class ProxyHost extends Model {
 		this.npmplus_nginx_err ??= "";
 		this.npmplus_notes ??= "";
 		this.npmplus_tags ??= [];
+		this.npmplus_access_list_suspended ??= [];
 	}
 
 	$beforeUpdate() {
@@ -73,6 +74,11 @@ class ProxyHost extends Model {
 			...thisJson
 		} = super.$parseDatabaseJson(json);
 		if ("npmplus_tags" in thisJson) thisJson.npmplus_tags = parseTags(thisJson.npmplus_tags);
+		if ("npmplus_access_list_suspended" in thisJson) {
+			thisJson.npmplus_access_list_suspended = parseTags(thisJson.npmplus_access_list_suspended).filter(
+				Number.isInteger,
+			);
+		}
 		return convertIntFieldsToBool(thisJson, boolFields);
 	}
 
@@ -84,7 +90,7 @@ class ProxyHost extends Model {
 
 	static tableName = "proxy_host";
 
-	static jsonAttributes = ["domain_names", "meta", "npmplus_tags"];
+	static jsonAttributes = ["domain_names", "meta", "npmplus_tags", "npmplus_access_list_suspended"];
 
 	static get relationMappings() {
 		return {

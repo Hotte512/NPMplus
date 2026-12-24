@@ -8,6 +8,7 @@ import {
 	BasicAuthFields,
 	Button,
 	GroupField,
+	InfoPopover,
 	Loading,
 	Modal,
 	NotesField,
@@ -116,6 +117,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						npmplusGeoStatus: data?.npmplusGeoStatus,
 						npmplusGroup: data?.npmplusGroup,
 						npmplusNotes: data?.npmplusNotes,
+						npmplusEnabled: data?.npmplusEnabled ?? true,
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -191,6 +193,33 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 														<T id="options" />
 													</h3>
 													<div className="divide-y">
+														<div>
+															<label
+																className="row cursor-pointer"
+																htmlFor="npmplusEnabled"
+															>
+																<span className="col">
+																	<T id="access-list.enabled" />
+																	<InfoPopover id="access-list.enabled.info" />
+																</span>
+																<span className="col-auto">
+																	<Field name="npmplusEnabled" type="checkbox">
+																		{({ field }) => (
+																			<span className="form-check form-check-single form-switch">
+																				<input
+																					{...field}
+																					id="npmplusEnabled"
+																					className={cn("form-check-input", {
+																						"bg-cyan": field.checked,
+																					})}
+																					type="checkbox"
+																				/>
+																			</span>
+																		)}
+																	</Field>
+																</span>
+															</label>
+														</div>
 														<div>
 															<label className="row cursor-pointer" htmlFor="satisfyAny">
 																<span className="col">

@@ -20,6 +20,7 @@ const fetchProxyHost = (id) => {
 			npmplusGroup: "",
 			npmplusNotes: "",
 			npmplusTags: [],
+			npmplusAccessListSuspended: [],
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			npmplusMtlsBypassAuthRequest: false,

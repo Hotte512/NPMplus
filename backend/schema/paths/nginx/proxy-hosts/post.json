@@ -117,6 +117,9 @@
 						"npmplus_notes": {
 							"$ref": "../../../components/proxy-host-object.json#/properties/npmplus_notes"
 						},
+						"npmplus_access_list_suspended": {
+							"$ref": "../../../components/proxy-host-object.json#/properties/npmplus_access_list_suspended"
+						},
 						"npmplus_tags": {
 							"$ref": "../../../components/proxy-host-object.json#/properties/npmplus_tags"
 						},

@@ -68,6 +68,7 @@ const internalAccessList = {
 				npmplus_geo_status: data.npmplus_geo_status,
 				npmplus_group: data.npmplus_group,
 				npmplus_notes: data.npmplus_notes,
+				npmplus_enabled: data.npmplus_enabled,
 				owner_user_id: access.token.getUserId(1),
 			});
 
@@ -141,6 +142,7 @@ const internalAccessList = {
 				npmplus_geo_status: data.npmplus_geo_status,
 				npmplus_group: data.npmplus_group,
 				npmplus_notes: data.npmplus_notes,
+				npmplus_enabled: data.npmplus_enabled,
 			});
 
 			// Check for items and add/update/remove them

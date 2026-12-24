@@ -10,6 +10,7 @@ import {
 import { Field, FieldArray, getIn, useFormikContext } from "formik";
 import { useMemo } from "react";
 import Select, { components } from "react-select";
+import { AccessListRowExtras } from "src/components/Form/AccessListRowExtras";
 import { useAccessLists } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { selectClassNames } from "src/modules/Select";
@@ -48,7 +49,7 @@ const createDefaultItem = (item) => ({
 	meta: item,
 });
 
-export function AccessFields({ location, name, typeFieldName, authRequest, disabled }) {
+export function AccessFields({ location, name, typeFieldName, authRequest, disabled, suspendName }) {
 	const { values: formValues, setFieldValue } = useFormikContext();
 	const values = getIn(formValues, name);
 	const aclValue = getIn(formValues, typeFieldName);
@@ -159,6 +160,12 @@ export function AccessFields({ location, name, typeFieldName, authRequest, disab
 											components={{ Option }}
 											isDisabled={disabled}
 											onChange={(e) => replace(idx, e.meta.id)}
+										/>
+										<AccessListRowExtras
+											id={item}
+											acl={data?.find((acl) => acl.id === item)}
+											suspendName={suspendName}
+											disabled={disabled}
 										/>
 
 										{idx > 0 ? (

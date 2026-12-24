@@ -28,6 +28,13 @@ import { reverseDomain } from "src/modules/Domain";
 import { forwardSummary } from "src/modules/Forward";
 import { firstLine } from "src/modules/Notes";
 
+// some assigned access lists are switched off or suspended for this host
+const pausedAccessLists = (host) =>
+	host.npmplusAccessListType === "custom" &&
+	(host.accessLists ?? []).some(
+		(list) => list.npmplusEnabled === false || host.npmplusAccessListSuspended?.includes(list.id),
+	);
+
 // columns that can be hidden in the proxy host list, source and actions always stay
 export const TOGGLEABLE_COLUMNS = ["owner", "forwardHost", "certificate", "accessList", "enabled", "id"];
 
@@ -181,11 +188,18 @@ export default function Table({
 				id: "accessList",
 				header: intl.formatMessage({ id: "column.access" }),
 				cell: (info) => (
-					<AccessListFormatter
-						access={info.row.original.accessLists}
-						authRequest={info.row.original.npmplusAuthRequest}
-						locations={info.row.original.locations}
-					/>
+					<>
+						<AccessListFormatter
+							access={info.row.original.accessLists}
+							authRequest={info.row.original.npmplusAuthRequest}
+							locations={info.row.original.locations}
+						/>
+						{pausedAccessLists(info.row.original) ? (
+							<span className="badge bg-orange-lt ms-1">
+								<T id="access-list.suspended" />
+							</span>
+						) : null}
+					</>
 				),
 			},
 		),

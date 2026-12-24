@@ -2,6 +2,7 @@ import { readdir, rm, writeFile } from "node:fs/promises";
 import errs from "../lib/error.js";
 import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
+import { activeAccessLists } from "./hotte-access-list-switch.js";
 
 const getMergedItems = (accessLists) => {
 	const seen = new Set();
@@ -92,14 +93,17 @@ const internalProxyHostAccessList = {
 		// cleanup all old files for this host and regenerate
 		await internalProxyHostAccessList.delete(proxyHost);
 
-		await writeHtpasswdFile(`/data/access/host-${proxyHost.id}`, proxyHost.access_lists);
+		await writeHtpasswdFile(
+			`/data/access/host-${proxyHost.id}`,
+			activeAccessLists(proxyHost.access_lists, proxyHost.npmplus_access_list_suspended),
+		);
 
 		for (const location of proxyHost.locations || []) {
 			// global will use the host file name anyway
 			if (location.npmplus_access_list_type === "custom") {
 				await writeHtpasswdFile(
 					`/data/access/host-${proxyHost.id}-location-${location.id}`,
-					location.access_lists,
+					activeAccessLists(location.access_lists),
 				);
 			}
 		}

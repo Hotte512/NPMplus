@@ -5,6 +5,7 @@ import { toAsciiDomain } from "../lib/helpers.js";
 import updateOcspStaples from "../lib/ocsp.js";
 import utils from "../lib/utils.js";
 import { nginx as logger } from "../logger.js";
+import { activeAccessLists } from "./hotte-access-list-switch.js";
 import internalProxyHostAccessList from "./proxy-host-access-list.js";
 
 const controlApi = new Client("http://localhost", { connect: { socketPath: "/run/nginx-control.sock" } });
@@ -267,7 +268,9 @@ const internalNginx = {
 			// note that there is access_lists -> an array in the correct order
 			// and access_list -> an object used in the config generation
 			// note the (s) in the former and lack thereof in the latter
-			host.access_list = internalProxyHostAccessList.buildAclFile(host.access_lists);
+			host.access_list = internalProxyHostAccessList.buildAclFile(
+				activeAccessLists(host.access_lists, host.npmplus_access_list_suspended),
+			);
 			host.access_list.geo_map_name = `host_${host.id}`;
 			host.filename = `/data/access/host-${host.id}`;
 		}
@@ -294,7 +297,9 @@ const internalNginx = {
 					// note that there is access_lists -> an array in the correct order
 					// and access_list -> an object used in the config generation
 					// note the (s) in the former and lack thereof in the latter
-					location.access_list = internalProxyHostAccessList.buildAclFile(location.access_lists);
+					location.access_list = internalProxyHostAccessList.buildAclFile(
+						activeAccessLists(location.access_lists),
+					);
 					location.access_list.geo_map_name = `host_${host.id}_location_${location.id}`;
 					location.filename = `/data/access/host-${host.id}-location-${location.id}`;
 					if (
