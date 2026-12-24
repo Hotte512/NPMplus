@@ -380,6 +380,16 @@ const internalCrowdsec = {
 				values[key.toUpperCase()] = field.normalize ? field.normalize(value) : value;
 			}
 		}
+		// stored secrets only go to the address they were entered for: a changed url needs them again
+		for (const [urlKey, secretKey] of [
+			["API_URL", "API_KEY"],
+			["APPSEC_URL", "API_KEY"],
+		]) {
+			const changed = values[urlKey] !== undefined && values[urlKey] !== (old[urlKey] ?? "");
+			if (changed && old[secretKey] && values[secretKey] === undefined) {
+				throw new errs.ValidationError(`The ${urlKey} changed, please enter the ${secretKey} again`);
+			}
+		}
 		const newText = updateConf(oldText, values);
 		const enabled = toBool(values.ENABLED ?? old.ENABLED);
 		const wasActive = await exists(nginxConf);
