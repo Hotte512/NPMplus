@@ -116,7 +116,6 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						npmplusGeoStatus: data?.npmplusGeoStatus,
 						npmplusGroup: data?.npmplusGroup,
 						npmplusNotes: data?.npmplusNotes,
-						npmplusDescription: data?.npmplusDescription ?? "",
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -184,35 +183,6 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 																component="div"
 																className="invalid-feedback"
 															/>
-														</div>
-													)}
-												</Field>
-												<Field
-													name="npmplusDescription"
-													validate={(value) => validateString(value, 0, 255)}
-												>
-													{({ field, form }) => (
-														<div className="mt-3">
-															<label className="form-label" htmlFor="npmplusDescription">
-																<T id="access-list.description" />
-															</label>
-															<input
-																id="npmplusDescription"
-																type="text"
-																maxLength={255}
-																className={`form-control ${form.errors.npmplusDescription && form.touched.npmplusDescription ? "is-invalid" : ""}`}
-																placeholder={intl.formatMessage({
-																	id: "access-list.description.placeholder",
-																})}
-																{...field}
-															/>
-															{form.errors.npmplusDescription ? (
-																<div className="invalid-feedback">
-																	{form.touched.npmplusDescription
-																		? form.errors.npmplusDescription
-																		: null}
-																</div>
-															) : null}
 														</div>
 													)}
 												</Field>

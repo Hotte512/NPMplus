@@ -26,6 +26,7 @@ import { TableLayout } from "src/components/Table/TableLayout";
 import { formatDateTime, intl, T } from "src/locale";
 import { reverseDomain } from "src/modules/Domain";
 import { forwardSummary } from "src/modules/Forward";
+import { firstLine } from "src/modules/Notes";
 
 // columns that can be hidden in the proxy host list, source and actions always stay
 export const TOGGLEABLE_COLUMNS = ["owner", "forwardHost", "certificate", "accessList", "enabled", "id"];
@@ -116,7 +117,7 @@ export default function Table({
 							))}
 						</div>
 						<div className="small text-secondary mt-1">
-							{value.npmplusDescription ? <>{value.npmplusDescription} · </> : null}
+							{firstLine(value.npmplusNotes) ? <>{firstLine(value.npmplusNotes)} · </> : null}
 							<span title={formatDateTime(value.createdOn)}>{dateOnly(value.createdOn)}</span>
 						</div>
 					</>

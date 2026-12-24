@@ -100,7 +100,6 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			npmplusLocationConfig: stripAdminConfig ? "" : data?.npmplusLocationConfig,
 			npmplusGroup: data?.npmplusGroup,
 			npmplusNotes: data?.npmplusNotes,
-			npmplusDescription: data?.npmplusDescription ?? "",
 			npmplusTags: data?.npmplusTags ?? [],
 			npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 			npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
@@ -236,35 +235,6 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 													dnsProviderWildcardSupported
 													forCertificate={values.certificateId === "new"}
 												/>
-												<Field
-													name="npmplusDescription"
-													validate={(value) => validateString(value, 0, 255)}
-												>
-													{({ field, form }) => (
-														<div className="mb-3">
-															<label className="form-label" htmlFor="npmplusDescription">
-																<T id="proxy-host.description" />
-															</label>
-															<input
-																id="npmplusDescription"
-																type="text"
-																maxLength={255}
-																className={`form-control ${form.errors.npmplusDescription && form.touched.npmplusDescription ? "is-invalid" : ""}`}
-																placeholder={intl.formatMessage({
-																	id: "proxy-host.description.placeholder",
-																})}
-																{...field}
-															/>
-															{form.errors.npmplusDescription ? (
-																<div className="invalid-feedback">
-																	{form.touched.npmplusDescription
-																		? form.errors.npmplusDescription
-																		: null}
-																</div>
-															) : null}
-														</div>
-													)}
-												</Field>
 												<TagsField
 													labelId="proxy-host.tags"
 													placeholderId="proxy-host.tags.placeholder"

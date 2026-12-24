@@ -22,6 +22,7 @@ import {
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 import { showProxyHostModal } from "src/modals";
+import { firstLine } from "src/modules/Notes";
 
 // number of proxy hosts/locations listed per access list, the rest is in the tooltip
 const USAGE_SHOWN = 3;
@@ -65,8 +66,10 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 				return (
 					<>
 						<ValueWithDateFormatter value={value.name} createdOn={value.createdOn} />
-						{value.npmplusDescription ? (
-							<div className="small text-secondary mt-1">{value.npmplusDescription}</div>
+						{firstLine(value.npmplusNotes) ? (
+							<div className="small text-secondary mt-1 text-truncate">
+								{firstLine(value.npmplusNotes)}
+							</div>
 						) : null}
 					</>
 				);

@@ -14,7 +14,6 @@
 		"npmplus_geo_status",
 		"npmplus_group",
 		"npmplus_notes",
-		"npmplus_description",
 		"proxy_host_count"
 	],
 	"properties": {
@@ -82,13 +81,6 @@
 		},
 		"npmplus_notes": {
 			"$ref": "../common.json#/properties/npmplus_notes"
-		},
-		"npmplus_description": {
-			"description": "Optional description of this access list",
-			"type": "string",
-			"maxLength": 255,
-			"default": "",
-			"example": "Office network only"
 		},
 		"proxy_host_count": {
 			"type": "integer",

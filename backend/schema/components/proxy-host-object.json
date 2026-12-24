@@ -18,7 +18,6 @@
 		"npmplus_nginx_err",
 		"npmplus_group",
 		"npmplus_notes",
-		"npmplus_description",
 		"npmplus_tags",
 		"npmplus_mtls_certificate_id",
 		"npmplus_mtls_verify_client_optional",
@@ -174,9 +173,6 @@
 		},
 		"npmplus_notes": {
 			"$ref": "../common.json#/properties/npmplus_notes"
-		},
-		"npmplus_description": {
-			"$ref": "../common.json#/properties/npmplus_description"
 		},
 		"npmplus_tags": {
 			"$ref": "../common.json#/properties/npmplus_tags"

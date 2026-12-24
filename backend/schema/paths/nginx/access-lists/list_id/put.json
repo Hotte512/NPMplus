@@ -111,9 +111,6 @@
 						"npmplus_notes": {
 							"$ref": "../../../../components/access-list-object.json#/properties/npmplus_notes"
 						},
-						"npmplus_description": {
-							"$ref": "../../../../components/access-list-object.json#/properties/npmplus_description"
-						},
 						"items": {
 							"$ref": "../../../../common.json#/properties/access_items"
 						},

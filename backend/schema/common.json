@@ -155,13 +155,6 @@
 			"default": "",
 			"example": "Runs on the NAS"
 		},
-		"npmplus_description": {
-			"description": "Optional description of this host",
-			"type": "string",
-			"maxLength": 255,
-			"default": "",
-			"example": "Internal wiki"
-		},
 		"npmplus_tags": {
 			"description": "Tags of this host",
 			"type": "array",

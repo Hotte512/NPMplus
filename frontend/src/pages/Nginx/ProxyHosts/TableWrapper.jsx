@@ -95,7 +95,7 @@ export default function TableWrapper() {
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
 				forwardSummary(item, upstreams).toLowerCase().includes(search) ||
 				group.includes(search) ||
-				item.npmplusDescription?.toLowerCase().includes(search) ||
+				item.npmplusNotes?.toLowerCase().includes(search) ||
 				item.npmplusTags?.some((tag) => tag.toLowerCase().includes(search))
 			);
 		});

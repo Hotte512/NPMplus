@@ -29,7 +29,7 @@ export default function TableWrapper() {
 			(item) =>
 				item.name.toLowerCase().includes(search) ||
 				item.npmplusGroup.toLowerCase().includes(search) ||
-				item.npmplusDescription?.toLowerCase().includes(search) ||
+				item.npmplusNotes?.toLowerCase().includes(search) ||
 				item.npmplusUsage?.some((usage) =>
 					usage.domainNames.some((domain) => domain.toLowerCase().includes(search)),
 				),

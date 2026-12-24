@@ -52,7 +52,6 @@ class ProxyHost extends Model {
 		this.npmplus_location_config ??= "";
 		this.npmplus_nginx_err ??= "";
 		this.npmplus_notes ??= "";
-		this.npmplus_description ??= "";
 		this.npmplus_tags ??= [];
 	}
 
