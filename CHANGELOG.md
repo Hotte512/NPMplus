@@ -12,6 +12,9 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 - **Vorschau:** Neben jeder erlaubten Adresse steht der Name der Zugriffsliste, aus der sie kommt.
 - **Domainnamen in Zugriffslisten:** Regeln können statt einer IP einen Domainnamen enthalten, z. B. eine
   DynDNS-Adresse. Er wird alle 5 Minuten neu aufgelöst, die Hosts werden bei einer Änderung automatisch angepasst.
+- **Lokales DNS auch mit Pi-hole und AdGuard Home:** Die lokalen DNS-Einträge der Proxy-Hosts können statt auf einem
+  UniFi-Gateway auch auf einem Pi-hole (ab v6) oder AdGuard Home angelegt werden (Einstellungen › Lokales DNS ›
+  DNS-Server). Bestehende UniFi-Einstellungen bleiben unverändert.
 - **Warnung bei Satisfy Any:** Wer Satisfy Any in einer Zugriffsliste umschaltet, sieht vor dem Speichern, welche Hosts
   die Liste nutzen und damit mit betroffen sind.
 - **Freigabekanal `hotte-stable`:** Neue Builds werden erst nach 3 Tagen als `hotte-stable` freigegeben, das
