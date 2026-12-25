@@ -12,6 +12,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   sofort freigeben, ein Issue mit `[hold stable]` hält die Freigabe an. Der Footer zeigt den Kanal.
 - Installer: `GUARD_ADMIN_ALLOW_DOCKER=yes` macht die Guard-Admin-Oberfläche wieder aus Docker-Netzen erreichbar
   (`no` schaltet es ab, wirkt auch auf vorhandene Installationen).
+- **Vorschau „Wer kommt rein?“** im Proxy-Host-Dialog: zeigt für Heimnetz und Zugriffe von außen, was die zugewiesenen
+  Zugriffslisten zusammen bewirken (frei, Passwort, gesperrt), und warnt bei typischen Fehlern.
 - **Befehl `npmplus-hotte` auf dem Host:** zeigt installierte Version, Kanal und verfügbare Versionen und
   aktualisiert auf Wunsch (`npmplus-hotte`, `npmplus-hotte update main`). Das automatische Update bleibt.
 - **Zweites Menüband:** Auf den Seiten Proxy Hosts, Upstreams und Zugriffslisten (und anderen Gruppen mit
@@ -19,7 +21,7 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 
 ### Geändert
 - Doku: Anleitung, wie Länder, Passwort und IP-Regeln in Zugriffslisten zusammenwirken, mit Beispiel „intern ohne
-  Passwort, extern mit Passwort, nur bestimmte Länder“.
+  Passwort, extern mit Passwort, nur bestimmte Länder“, als eine Liste und als Baukasten aus mehreren Listen.
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
 - Proxy-Host-Dialog: Auf breiten Bildschirmen (ab 1200 px) stehen die Optionen in zwei Spalten, auf kleineren wie
   bisher untereinander.
