@@ -6,6 +6,9 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 ## 2026-12-25
 
 ### Neu
+- **Anonyme Nutzungszählung:** Einmal am Tag lädt NPMplus eine 1-Byte-Datei von GitHub, damit die Zahl der
+  Installationen grob sichtbar wird. Es werden keine Daten gesendet. Standard an, abschalten unter Einstellungen ›
+  Hotte oder mit `HOTTE_USAGE_PING=false`. Der Installer weist darauf hin, Details in der README.
 - **IP-Regeln auch aus gesperrten Ländern:** Neuer Schalter im Reiter „Regeln“ einer Zugriffsliste. Adressen aus ihren
   „allow“-Regeln kommen dann auch durch, wenn ihr Land gesperrt ist, z. B. ein Dienst im Ausland mit festen Adressen.
   Neue Listen haben ihn eingeschaltet, bestehende Listen bleiben unverändert (aus). Die Vorschau berücksichtigt ihn.

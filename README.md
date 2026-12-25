@@ -34,6 +34,7 @@ Nginx Proxy Manager) mit zusätzlichen Funktionen für Homelab und UniFi-Netze. 
 | Logs | Log-Viewer für nginx-, Certbot- und NPMplus-Logs, API-Keys werden im Log maskiert |
 | Oberfläche | Hotte-Logo, Hotte-Version und Kanal im Footer mit Update-Hinweis, zweites Menüband für Unterseiten |
 | Installation | Installer für Proxmox-LXC und vorhandene Debian/Ubuntu-Systeme, optional mit CrowdSec und UniFi API Guard; Befehl `npmplus-hotte` für Updates, Kanal und Versionen |
+| Updates | Anonyme Nutzungszählung (abschaltbar, siehe unten) |
 | Updates | Kanäle `stable` (nach 3 Tagen freigegeben) und `main`, nächtliches Update, Upstream-Bericht mit Sicherheits-Hinweisen |
 
 Alle Funktionen von NPMplus selbst (CrowdSec, gehärtetes TLS, HTTP/3, …) bleiben erhalten.
@@ -91,6 +92,22 @@ Der Installer kann ein tägliches Update einrichten. Von Hand:
 ```bash
 docker compose -f /opt/npmplus-hotte/compose.yaml pull && docker compose -f /opt/npmplus-hotte/compose.yaml up -d && docker image prune -f
 ```
+
+## Anonyme Nutzungszählung
+
+Damit grob sichtbar wird, wie viele Installationen es gibt, lädt NPMplus Hotte **einmal am Tag eine 1 Byte große
+Datei** aus dem GitHub-Release [`usage-ping`](https://github.com/Hotte512/NPMplus/releases/tag/usage-ping)
+(`ping-stable` oder `ping-main`, je nach Kanal). GitHub zählt die Downloads; diese Zahl ist das einzige Ergebnis.
+
+- **Gesendet wird nichts:** keine ID, kein Hostname, keine Domains, keine Konfiguration. Die Anfrage enthält nur den
+  User-Agent `NPMplus-Hotte/<Version>`.
+- **Was GitHub sieht:** wie bei jedem Download die IP-Adresse und die Uhrzeit. Das Projekt bekommt keine IP-Adressen,
+  nur die Download-Zahl pro Datei, und die ist über die GitHub-API öffentlich.
+- **Standard: an.** Abschalten unter **Einstellungen › Hotte › „Diese Installation zählen (anonym)“** oder dauerhaft
+  mit `HOTTE_USAGE_PING=false` bei `npmplus` unter `environment` in der `compose.yaml`. Der Installer weist am Ende
+  darauf hin.
+- Es ist nur eine Schätzung: Installationen ohne Internet oder mit abgeschalteter Zählung fehlen, ein Neustart kann
+  eine Installation an einem Tag doppelt zählen.
 
 ## Haftungsausschluss und Hinweise
 

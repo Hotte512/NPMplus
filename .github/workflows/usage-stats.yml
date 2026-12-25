@@ -1,0 +1,65 @@
+name: Usage stats
+
+# Anonymous usage count (see README, "Anonyme Nutzungszählung"): every installation downloads ping-stable or
+# ping-main from the release "usage-ping" once a day, GitHub counts the downloads. This workflow makes sure the
+# release and both files exist and appends the counters once a day to usage.csv on the orphan branch
+# "usage-stats"; tools/usage.sh shows pings per day. The counters are public through the GitHub API anyway.
+# Note: GitHub disables scheduled workflows after 60 days without activity in the repository.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: usage-stats
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make sure the release usage-ping exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          printf '1' > ping-stable
+          printf '1' > ping-main
+          if ! gh release view usage-ping --repo "$REPO" > /dev/null 2>&1; then
+            gh release create usage-ping --repo "$REPO" --target "$GITHUB_SHA" --latest=false \
+              --title "Anonyme Nutzungszählung" \
+              --notes "Technischer Eintrag, kein Release: Installationen laden hier einmal am Tag eine 1-Byte-Datei, GitHub zählt die Downloads. Details: README, Abschnitt „Anonyme Nutzungszählung“." \
+              ping-stable ping-main
+          fi
+          have="$(gh release view usage-ping --repo "$REPO" --json assets --jq '.assets[].name')"
+          for f in ping-stable ping-main; do
+            grep -qx "$f" <<< "$have" || gh release upload usage-ping --repo "$REPO" "$f"
+          done
+
+      - name: Record download counters
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git init -q stats && cd stats
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 "$url" usage-stats 2>/dev/null; then
+            git checkout -q FETCH_HEAD
+          else
+            git checkout -q --orphan usage-stats
+          fi
+          [ -f usage.csv ] || echo "date,ping_stable,ping_main" > usage.csv
+          day="$(date -u +%F)"
+          if grep -q "^$day," usage.csv; then echo "$day already recorded"; exit 0; fi
+          counts="$(gh release view usage-ping --repo "$REPO" --json assets \
+            --jq '[(.assets[] | select(.name == "ping-stable") | .downloadCount) // 0, (.assets[] | select(.name == "ping-main") | .downloadCount) // 0] | map(tostring) | join(",")')"
+          echo "$day,$counts" >> usage.csv
+          git add usage.csv
+          git commit -q -m "usage: $day"
+          git push -q "$url" HEAD:refs/heads/usage-stats
+          tail -n 5 usage.csv
