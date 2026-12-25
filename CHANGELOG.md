@@ -17,7 +17,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 - **Vorschau „Wer kommt rein?“** im Proxy-Host-Dialog: zeigt für Heimnetz und Zugriffe von außen, was die zugewiesenen
   Zugriffslisten zusammen bewirken (frei, Passwort, gesperrt), und warnt bei typischen Fehlern. Jede erlaubte Adresse
   aus den Regeln bekommt eine eigene Zeile (doppelte zusammengefasst), und ein Testfeld prüft eine beliebige IP mit Land.
-  Ein Hinweis erklärt, wenn eine Länder-Whitelist Besucher nicht hereinlässt, weil IP-Regeln sie sperren.
+  Ein Hinweis erklärt, wenn eine Länder-Whitelist Besucher nicht hereinlässt, weil IP-Regeln sie sperren. Aufklappbar
+  darunter: „So geht's“ mit typischen Kombinationen und der richtigen Reihenfolge der Listen.
 - **Befehl `npmplus-hotte` auf dem Host:** zeigt installierte Version, Kanal und verfügbare Versionen und
   aktualisiert auf Wunsch (`npmplus-hotte`, `npmplus-hotte update main`). Das automatische Update bleibt.
 - **Zweites Menüband:** Auf den Seiten Proxy Hosts, Upstreams und Zugriffslisten (und anderen Gruppen mit
