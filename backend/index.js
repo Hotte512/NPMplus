@@ -7,6 +7,7 @@ import internalCertificate from "./internal/certificate.js";
 import internalCrowdsecExceptions from "./internal/crowdsec-exceptions.js";
 import internalCrowdsecHelper from "./internal/crowdsec-helper.js";
 import hotteDnsRules from "./internal/hotte-dns-rules.js";
+import internalHotteUsagePing from "./internal/hotte-usage-ping.js";
 import internalIpRanges from "./internal/ip_ranges.js";
 import internalNginx from "./internal/nginx.js";
 import internalUnifiDns from "./internal/unifi-dns.js";
@@ -33,6 +34,7 @@ async function appStart() {
 		await internalCrowdsecExceptions.startup();
 		await internalCrowdsecHelper.startup();
 		hotteDnsRules.initTimer();
+		internalHotteUsagePing.initTimer();
 		void hotteDnsRules.refresh(true);
 		await internalNginx.reload();
 

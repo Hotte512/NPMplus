@@ -1,0 +1,81 @@
+{
+	"operationId": "updateHotteSettings",
+	"summary": "Save the Hotte settings",
+	"tags": [
+		"settings"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"requestBody": {
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"usage_ping"
+					],
+					"properties": {
+						"usage_ping": {
+							"type": "boolean"
+						}
+					}
+				},
+				"example": {
+					"usage_ping": false
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"usage_ping": true,
+								"usage_ping_forced_off": false,
+								"usage_ping_url": "https://github.com/Hotte512/NPMplus/releases/download/usage-ping/ping-stable",
+								"usage_ping_last": null
+							}
+						}
+					},
+					"schema": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": [
+							"usage_ping",
+							"usage_ping_forced_off",
+							"usage_ping_url",
+							"usage_ping_last"
+						],
+						"properties": {
+							"usage_ping": {
+								"type": "boolean"
+							},
+							"usage_ping_forced_off": {
+								"type": "boolean",
+								"description": "HOTTE_USAGE_PING=false is set"
+							},
+							"usage_ping_url": {
+								"type": "string"
+							},
+							"usage_ping_last": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

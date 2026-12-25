@@ -2,11 +2,13 @@ import { Link, useParams } from "react-router";
 import { ErrorNotFound } from "src/components";
 import { T } from "src/locale";
 import DefaultSite from "./DefaultSite";
+import HotteSettings from "./HotteSettings";
 import UnifiDns from "./UnifiDns";
 
 const tabs = [
 	{ id: "default-site", label: "settings.default-site", element: <DefaultSite /> },
 	{ id: "unifi-dns", label: "settings.unifi-dns", element: <UnifiDns /> },
+	{ id: "hotte", label: "hotte.settings", element: <HotteSettings /> },
 ];
 
 export default function Layout() {

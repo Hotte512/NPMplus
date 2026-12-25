@@ -153,6 +153,14 @@
 				"$ref": "./paths/logs/source/since/get.json"
 			}
 		},
+		"/hotte-settings": {
+			"get": {
+				"$ref": "./paths/hotte-settings/get.json"
+			},
+			"put": {
+				"$ref": "./paths/hotte-settings/put.json"
+			}
+		},
 		"/access-list-domains": {
 			"get": {
 				"$ref": "./paths/access-list-domains/get.json"
