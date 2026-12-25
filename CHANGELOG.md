@@ -12,6 +12,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   sofort freigeben, ein Issue mit `[hold stable]` hält die Freigabe an. Der Footer zeigt den Kanal.
 - Installer: `GUARD_ADMIN_ALLOW_DOCKER=yes` macht die Guard-Admin-Oberfläche wieder aus Docker-Netzen erreichbar
   (`no` schaltet es ab, wirkt auch auf vorhandene Installationen).
+- **Befehl `npmplus-hotte` auf dem Host:** zeigt installierte Version, Kanal und verfügbare Versionen und
+  aktualisiert auf Wunsch (`npmplus-hotte`, `npmplus-hotte update main`). Das automatische Update bleibt.
 - **Zweites Menüband:** Auf den Seiten Proxy Hosts, Upstreams und Zugriffslisten (und anderen Gruppen mit
   Unterseiten) zeigt ein Band unter dem Hauptmenü alle Seiten der Gruppe. Das Dropdown bleibt wie bisher.
 
@@ -26,8 +28,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 - **ⓘ-Hinweise in Dialogen zeigten nichts:** Seit dem Upstream-Umbau der Dialoge erschienen sie unsichtbar hinter
   dem Dialog.
 - **Installer-Aufruf scheiterte mit „Argument list too long“:** Das Skript ist größer als ein einzelnes
-  Befehlsargument sein darf. Die Anleitungen laden es jetzt erst herunter (`curl … -o /tmp/npmplus-install.sh &&
-  bash /tmp/npmplus-install.sh`) statt `bash -c "$(curl …)"`.
+  Befehlsargument sein darf. Der Einzeiler startet jetzt über das kleine `install/get.sh`:
+  `bash -c "$(curl -fsSL …/install/get.sh)"` (Umgebungsvariablen wie `CHANNEL`, `MODE` wie bisher).
 - **Hosts mit ACME-Weiterleitung offline** („invalid zone size“ beim nginx-Test): Seit dem Upstream-Update vom
   24.12. fehlte der Weiterleitung eine Angabe, nginx lehnte die Konfiguration des Hosts ab.
 - **NPMplus startete nach dem Update nicht** (Oberfläche nicht erreichbar, im Browser „Failed to fetch dynamically
