@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # NPMplus · Hotte – Installer für Alpine 3.20+, Debian 12/13 und Ubuntu 22.04/24.04 (LXC oder VM), als root ausführen.
 #
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+#   curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && bash /tmp/npmplus-install.sh
 #
 # Alpine bringt weder bash noch curl mit, dort vorher: apk add bash curl
 #
@@ -2809,7 +2809,7 @@ EOF
             "$([[ "$AUTO_OS_UPDATE" == yes ]] && echo " und Betriebssystem" || echo " (Betriebssystem nicht)")"
     fi
     # shellcheck disable=SC2016 # Befehl zum Abschreiben, nicht auswerten
-    printf 'Update manuell: install.sh --update bzw. MODE=update bash -c "$(curl …/install.sh)" (Betriebssystem und Container)\n'
+    printf 'Update manuell: install.sh --update bzw. das heruntergeladene install.sh mit MODE=update (Betriebssystem und Container)\n'
 }
 
 usage() {
