@@ -159,6 +159,10 @@ wird nur installiert, wenn es fehlt.
 
 - **NPMplus:** `https://<IP>:81` (selbstsigniertes Zertifikat). Beim ersten Aufruf legt ein Assistent das
   Admin-Konto an; ein Startpasswort gibt es nicht. Startmeldungen: `docker logs npmplus`.
+- **Anonyme Nutzungszählung:** standardmäßig an, einmal am Tag eine 1-Byte-Datei von GitHub, keine Daten
+  ([Details](../README.md#anonyme-nutzungszählung)). Abschalten unter *Einstellungen › Hotte* oder mit
+  `HOTTE_USAGE_PING=false` bei `npmplus` unter `environment` in `/opt/npmplus-hotte/compose.yaml` (bleibt bei
+  erneutem Lauf des Installers erhalten).
 - **Eigenes Zertifikat für die Verwaltung (Port 81):** Unter *Zertifikate* ein Zertifikat anlegen, z. B. Let's
   Encrypt für `npm.example.com` (ohne öffentliche Erreichbarkeit per DNS-Challenge), dessen ID aus der Liste ablesen
   und in `/opt/npmplus-hotte/compose.yaml` bei `npmplus` unter `environment` `DEFAULT_CERT_ID=<ID>` eintragen, dann

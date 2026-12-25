@@ -14,6 +14,7 @@ Alle Beispiele verwenden Platzhalter (`example.com`, `192.168.1.x`).
 - [Zugriffslisten: Notizen, Verwendung, Details und Abschalten](#zugriffslisten-notizen-verwendung-details-und-abschalten)
 - [Zertifikate: DNS-Challenge über http.net](#zertifikate-dns-challenge-über-httpnet)
 - [CrowdSec-Seite](#crowdsec-seite)
+- [Einstellungen › Hotte: anonyme Nutzungszählung](#einstellungen--hotte-anonyme-nutzungszählung)
 - [Log-Viewer](#log-viewer)
 - [Zweites Menüband](#zweites-menüband)
 - [Versionsanzeige im Footer](#versionsanzeige-im-footer)
@@ -362,6 +363,16 @@ CrowdSec ein, `install.sh --update` ergänzt ihn bei vorhandenen Installationen)
   „Helfer antwortet nicht“. Log: `docker logs crowdsec-helper`. Wird `crowdsec` mit `docker restart crowdsec` neu
   gestartet, endet auch der Helfer (gemeinsamer PID-Namensraum): danach `docker start crowdsec-helper`, oder gleich
   `docker compose -f /opt/npmplus-hotte/compose.yaml restart crowdsec` verwenden, das startet ihn mit.
+
+## Einstellungen › Hotte: anonyme Nutzungszählung
+
+Schalter **„Diese Installation zählen (anonym)“**, Standard an. Ist er an, lädt das Backend höchstens alle 20 Stunden
+(erste Prüfung 10–60 Minuten nach dem Start, danach stündlich) die Datei `ping-stable` bzw. `ping-main` aus dem
+GitHub-Release `usage-ping`, mit 5 Sekunden Timeout; Fehler werden ignoriert. Gesendet wird nichts außer der Anfrage
+selbst (User-Agent `NPMplus-Hotte/<Version>`). Die Seite zeigt die abgerufene Adresse und wann zuletzt gezählt wurde
+(gemerkt in `/data/hotte-usage-ping.json`). Mit `HOTTE_USAGE_PING=false` in der `compose.yaml` ist die Zählung fest aus,
+der Schalter ist dann gesperrt. Nur Admins sehen und ändern die Einstellung. Hintergrund: README, Abschnitt
+„Anonyme Nutzungszählung“.
 
 ## Log-Viewer
 

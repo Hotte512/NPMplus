@@ -2781,6 +2781,18 @@ update_mode() {
     fi
     run_quiet docker image prune -f
     [[ "$DRY_RUN" == 1 ]] || ok "Update abgeschlossen. Nach einem Kernel- oder Docker-Update ggf. neu starten."
+    usage_ping_note "   "
+}
+
+# Hinweis auf die anonyme Nutzungszählung (Standard: an), abschaltbar in der Oberfläche oder per Variable
+usage_ping_note() {
+    if [[ -f "$COMPOSE_FILE" ]] && grep -qE 'HOTTE_USAGE_PING=(false|0|no|off)' "$COMPOSE_FILE"; then
+        printf '%sZählung:      anonyme Nutzungszählung ist aus (HOTTE_USAGE_PING=false)\n' "$1"
+    else
+        printf '%sZählung:      NPMplus lädt einmal am Tag eine 1-Byte-Datei von GitHub, damit die Zahl der\n' "$1"
+        printf '%s              Installationen grob sichtbar wird (keine ID, keine Daten). Abschalten:\n' "$1"
+        printf '%s              Einstellungen › Hotte oder HOTTE_USAGE_PING=false (Details: README)\n' "$1"
+    fi
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -2826,6 +2838,7 @@ NPMplus
 EOF
     fi
     printf '  compose.yaml: %s   Daten: %s\n' "$COMPOSE_FILE" "$NPMPLUS_DATA"
+    usage_ping_note "  "
     if ((${#IMPORTED_SVCS[@]})); then
         printf '  Importiert:   %s (aus %s)\n' "${IMPORTED_SVCS[*]}" "$IMPORT_FROM"
     fi

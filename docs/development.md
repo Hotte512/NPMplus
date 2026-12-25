@@ -127,6 +127,14 @@ der Upstream-Bericht. Dann:
 Danach setzt der Build die Features bei jedem neuen Release selbst um und meldet Konflikte per Issue. Upstream-Fixes
 kommen dann gebündelt mit den Releases; dringende Sicherheits-Fixes aus `develop` weiterhin wie oben vorziehen.
 
+## Nutzungszählung auswerten
+
+Der Workflow `.github/workflows/usage-stats.yml` (täglich 04:23 UTC, auch von Hand startbar) legt das Release
+`usage-ping` mit `ping-stable` und `ping-main` an, falls es fehlt, und schreibt die Download-Zahlen in `usage.csv` auf
+dem Branch `usage-stats`. `tools/usage.sh [Tage]` zeigt daraus die Pings pro Tag und Kanal (≈ aktive
+Installationen). Die Zählung im Backend steht in `backend/internal/hotte-usage-ping.js` (Branch
+`claude/hotte-features`). Änderungen daran nur in Absprache und mit Hinweis in README und Changelog.
+
 ## Regeln für dieses öffentliche Repository
 
 Nichts aus dem eigenen Netz gehört in Code, Doku, Commits, Issues oder Kommentare:

@@ -33,6 +33,7 @@ There is a one-line installer for Proxmox LXC with optional CrowdSec and UniFi A
 | Logs | Log viewer for nginx, Certbot and NPMplus logs; API keys are masked in the log |
 | UI | Hotte logo, Hotte version and channel in the footer with update hint, second menu bar for sub pages |
 | Installation | Installer for Proxmox LXC and existing Debian/Ubuntu systems, optionally with CrowdSec and UniFi API Guard; `npmplus-hotte` command for updates, channel and versions |
+| Updates | Anonymous usage count (can be turned off, see below) |
 | Updates | Channels `stable` (released after 3 days) and `main`, nightly update, upstream report with security hints |
 
 All features of NPMplus itself (CrowdSec, hardened TLS, HTTP/3, …) are retained.
@@ -92,6 +93,21 @@ The installer can set up a daily update. Manually:
 ```bash
 docker compose -f /opt/npmplus-hotte/compose.yaml pull && docker compose -f /opt/npmplus-hotte/compose.yaml up -d && docker image prune -f
 ```
+
+## Anonymous usage count
+
+To roughly see how many installations exist, NPMplus Hotte **downloads a 1-byte file once a day** from the GitHub
+release [`usage-ping`](https://github.com/Hotte512/NPMplus/releases/tag/usage-ping) (`ping-stable` or `ping-main`,
+depending on the channel). GitHub counts the downloads; that number is the only result.
+
+- **Nothing is sent:** no ID, no host name, no domains, no configuration. The request only carries the user agent
+  `NPMplus-Hotte/<version>`.
+- **What GitHub sees:** as with any download, the IP address and the time. The project gets no IP addresses, only the
+  download count per file, which is public through the GitHub API.
+- **On by default.** Turn it off under **Settings › Hotte › "Count this installation (anonymous)"** or permanently with
+  `HOTTE_USAGE_PING=false` under `environment` of `npmplus` in the `compose.yaml`. The installer mentions it at the end.
+- It is an estimate only: installations without internet access or with the count switched off are missing, a restart
+  can count an installation twice on one day.
 
 ## Disclaimer and notes
 
