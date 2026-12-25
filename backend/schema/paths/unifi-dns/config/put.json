@@ -43,6 +43,12 @@
 						},
 						"ttl": {
 							"$ref": "../../../components/unifi-dns-config-object.json#/properties/ttl"
+						},
+						"provider": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/provider"
+						},
+						"username": {
+							"$ref": "../../../components/unifi-dns-config-object.json#/properties/username"
 						}
 					}
 				},

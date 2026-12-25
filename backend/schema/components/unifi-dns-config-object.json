@@ -10,7 +10,9 @@
 		"default_target",
 		"verify_tls",
 		"tls_fingerprint",
-		"ttl"
+		"ttl",
+		"provider",
+		"username"
 	],
 	"properties": {
 		"enabled": {
@@ -55,6 +57,23 @@
 			"minimum": 0,
 			"maximum": 86400,
 			"example": 0
+		},
+		"provider": {
+			"type": "string",
+			"enum": [
+				"unifi",
+				"pihole",
+				"adguard"
+			],
+			"description": "DNS server: UniFi gateway, Pi-hole (v6) or AdGuard Home",
+			"example": "unifi"
+		},
+		"username": {
+			"type": "string",
+			"maxLength": 64,
+			"pattern": "^[^\\s:]*$",
+			"description": "Username (AdGuard Home)",
+			"example": ""
 		}
 	}
 }

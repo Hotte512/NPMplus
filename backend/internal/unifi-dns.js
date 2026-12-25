@@ -1,6 +1,7 @@
 import db from "../db.js";
 import errs from "../lib/error.js";
-import { createClient, policyFor, policyValue, seenFingerprint } from "../lib/unifi.js";
+import { createDnsClient } from "../lib/hotte-dns-providers.js";
+import { policyFor, policyValue, seenFingerprint } from "../lib/unifi.js";
 import { getGuardInfo } from "../lib/unifi-guard.js";
 import { global as logger, registerSecret } from "../logger.js";
 
@@ -84,7 +85,7 @@ const syncOne = async ({ client, foreign, ttl }, hostId, desired) => {
 			if (rec && rec.type === want.type && rec.value === target && rec.ttl === ttl) continue;
 			if (rec) {
 				try {
-					await client.update(rec.policy_id, domain, target, ttl);
+					rec.policy_id = (await client.update(rec.policy_id, domain, target, ttl)) ?? rec.policy_id;
 				} catch (err) {
 					if (err.statusCode !== 404) throw err;
 					// deleted on the controller in the meantime, create it again
@@ -99,7 +100,7 @@ const syncOne = async ({ client, foreign, ttl }, hostId, desired) => {
 				if (other && other.type === want.type && policyValue(other) === target) {
 					// an identical record made by hand is taken over instead of reported as conflict
 					id = other.id;
-					if ((other.ttlSeconds ?? 0) !== ttl) await client.update(id, domain, target, ttl);
+					if ((other.ttlSeconds ?? 0) !== ttl) id = (await client.update(id, domain, target, ttl)) ?? id;
 					logger.info(`UniFi DNS: took over existing record ${domain}`);
 				} else if (other) {
 					errors.push(
@@ -196,12 +197,13 @@ const internalUnifiDns = {
 					setStatus(host.id, ["UniFi DNS is not configured"]);
 					return ["UniFi DNS is not configured"];
 				}
-				const client = createClient(config);
+				const client = createDnsClient(config);
 				const errors = await syncOne(
 					{ client, foreign: foreignPolicies(client), ttl: ttlOf(config) },
 					host.id,
 					desired,
 				);
+				await client.close?.();
 				for (const e of errors) logger.error(`UniFi DNS: ${e}`);
 				return errors;
 			} catch (err) {
@@ -221,7 +223,7 @@ const internalUnifiDns = {
 			try {
 				const config = await getConfig();
 				if (!config?.url || !config?.api_key) return config?.enabled ? ["UniFi DNS is not configured"] : [];
-				const client = createClient(config);
+				const client = createDnsClient(config);
 				// fails early on a wrong url or api key
 				const ctx = { client, foreign: foreignPolicies(client), ttl: ttlOf(config) };
 				await ctx.foreign();
@@ -247,6 +249,7 @@ const internalUnifiDns = {
 						status.delete(id);
 					}
 				}
+				await client.close?.();
 				for (const e of errors) logger.error(`UniFi DNS: ${e}`);
 				lastError = null;
 				return errors;
@@ -275,11 +278,12 @@ const internalUnifiDns = {
 			.orderBy("domain");
 		const hosts = {};
 		for (const id of visible) if (status.has(id)) hosts[id] = status.get(id);
-		const result = { enabled: Boolean(config?.enabled), ttl: ttlOf(config), records, hosts };
+		const provider = config?.provider ?? "unifi";
+		const result = { enabled: Boolean(config?.enabled), provider, ttl: ttlOf(config), records, hosts };
 		// gateway details (errors, guard version and admin url, certificate) are for admins only
 		if (isAdmin(access)) {
 			result.last_error = lastError;
-			result.guard = await getGuardInfo(config);
+			result.guard = provider === "unifi" ? await getGuardInfo(config) : null;
 			// lets an admin pin the self-signed certificate of the gateway
 			result.tls_fingerprint_seen = config?.url && !config.verify_tls ? seenFingerprint(config.url) : "";
 		}

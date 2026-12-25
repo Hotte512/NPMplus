@@ -7,6 +7,7 @@ import internalUnifiDns from "./unifi-dns.js";
 
 const TABLE = "npmplus_unifi_dns_config";
 const SHA256_HEX = /^[0-9a-f]{64}$/u;
+const TRAILING_SLASHES = /\/+$/u;
 
 /**
  * The api key is write only: never part of a response or the audit log
@@ -54,11 +55,17 @@ const internalUnifiDnsConfig = {
 		}
 		if (api_key) {
 			values.api_key = api_key;
-		} else if (values.url !== undefined) {
-			// the stored key only goes to the address it was entered for
+		} else if (values.url !== undefined || values.provider !== undefined) {
+			// the stored key only goes to the address (and kind of server) it was entered for
 			const stored = await db()(TABLE).where({ id: 1 }).first();
-			if (stored?.api_key && stored.url && values.url.replace(/\/+$/u, "") !== stored.url.replace(/\/+$/u, "")) {
-				throw new errs.ValidationError("The gateway URL changed, please enter the API key again");
+			const url = values.url ?? stored?.url ?? "";
+			if (
+				stored?.api_key &&
+				stored.url &&
+				(url.replace(TRAILING_SLASHES, "") !== stored.url.replace(TRAILING_SLASHES, "") ||
+					(values.provider ?? stored.provider) !== stored.provider)
+			) {
+				throw new errs.ValidationError("The URL or DNS server type changed, please enter the API key again");
 			}
 		}
 		if (Object.keys(values).length > 0) await db()(TABLE).where({ id: 1 }).update(values);

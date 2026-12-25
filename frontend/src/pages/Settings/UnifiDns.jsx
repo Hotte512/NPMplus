@@ -5,6 +5,7 @@ import { Alert, Button, Loading } from "src/components";
 import { useSetUnifiDnsConfig, useUnifiDnsConfig, useUnifiDnsStatus } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showObjectSuccess } from "src/notifications";
+import HotteDnsProviderField from "./HotteDnsProviderField";
 import UnifiDnsStatus from "./UnifiDnsStatus";
 
 const textField = (name, placeholder, help, props = {}) => (
@@ -48,6 +49,8 @@ export default function UnifiDns() {
 		setConfig(
 			{
 				enabled: values.enabled,
+				provider: values.provider,
+				username: values.username.trim(),
 				url: values.url.trim(),
 				// empty keeps the stored key
 				apiKey: values.apiKey,
@@ -91,6 +94,8 @@ export default function UnifiDns() {
 		<Formik
 			initialValues={{
 				enabled: data?.enabled ?? false,
+				provider: data?.provider ?? "unifi",
+				username: data?.username ?? "",
 				url: data?.url ?? "",
 				apiKey: "",
 				siteId: data?.siteId ?? "",
@@ -131,25 +136,35 @@ export default function UnifiDns() {
 								</label>
 							)}
 						</Field>
-						{textField("url", "https://192.168.1.1", null, { pattern: "https?://\\S+" })}
+						<HotteDnsProviderField />
+						{textField("url", "https://192.168.1.1", `settings.unifi-dns.url.help.${values.provider}`, {
+							pattern: "https?://\\S+",
+						})}
+						{values.provider === "adguard" ? textField("username", "admin", null) : null}
 						{textField(
 							"apiKey",
 							data?.apiKeySet ? intl.formatMessage({ id: "settings.unifi-dns.apiKey.set" }) : "",
-							"settings.unifi-dns.apiKey.help",
+							values.provider === "unifi"
+								? "settings.unifi-dns.apiKey.help"
+								: `settings.unifi-dns.apiKey.help.${values.provider}`,
 							{ type: "password", autoComplete: "new-password" },
 						)}
-						{textField("siteId", "default", "settings.unifi-dns.siteId.help")}
+						{values.provider === "unifi"
+							? textField("siteId", "default", "settings.unifi-dns.siteId.help")
+							: null}
 						{textField("defaultTarget", "192.168.1.5", "settings.unifi-dns.defaultTarget.help")}
-						{textField(
-							"ttl",
-							intl.formatMessage({ id: "settings.unifi-dns.ttl.auto" }),
-							"settings.unifi-dns.ttl.help",
-							{
-								type: "number",
-								min: 0,
-								max: 86400,
-							},
-						)}
+						{values.provider === "adguard"
+							? null
+							: textField(
+									"ttl",
+									intl.formatMessage({ id: "settings.unifi-dns.ttl.auto" }),
+									"settings.unifi-dns.ttl.help",
+									{
+										type: "number",
+										min: 0,
+										max: 86400,
+									},
+								)}
 						<Field name="verifyTls" type="checkbox">
 							{({ field }) => (
 								<label className="row cursor-pointer mb-3" htmlFor="verifyTls">

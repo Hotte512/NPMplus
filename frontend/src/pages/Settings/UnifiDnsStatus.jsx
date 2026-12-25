@@ -53,7 +53,7 @@ export default function UnifiDnsStatus({ gatewayUrl }) {
 						<T id="settings.unifi-dns.guard.open" />
 					</a>
 				</div>
-			) : gatewayUrl ? (
+			) : gatewayUrl && (data.provider ?? "unifi") === "unifi" ? (
 				<div className="form-hint mb-3">
 					<a href="https://github.com/Hotte512/unifi-api-guard" target="_blank" rel="noopener noreferrer">
 						<T id="settings.unifi-dns.guard.hint" />
