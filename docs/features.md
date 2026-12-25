@@ -46,7 +46,24 @@ Für Dienste, die selbst ein Zertifikat per http-01 anfordern (z. B. Home Assist
 - Hat der Host eine eigene Location `/.well-known/acme-challenge/` (Upstream-Funktion), gilt diese, der Schalter
   wirkt dann nicht.
 
-## Proxy-Hosts: lokaler DNS-Eintrag auf einem UniFi-Gateway
+## Proxy-Hosts: lokaler DNS-Eintrag (UniFi, Pi-hole, AdGuard Home)
+
+Statt auf einem UniFi-Gateway können die Einträge auch auf einem **Pi-hole (ab Version 6)** oder **AdGuard Home**
+landen; die Auswahl steht unter **Einstellungen › Lokales DNS › DNS-Server**. Abgleich, Übernahme vorhandener
+identischer Einträge und die Regeln für die Verbindung (https mit Zertifikatsprüfung oder Fingerprint, unverschlüsselt
+nur an `127.0.0.1`) sind dieselben wie bei UniFi.
+
+- **Pi-hole:** Server-URL der Weboberfläche ohne `/admin`, z. B. `https://192.168.1.2`. Als Passwort am besten ein
+  App-Passwort (*Pi-hole › Einstellungen › Web-Oberfläche/API*). IPs werden lokale DNS-Einträge, Hostnamen
+  CNAME-Einträge (nur dort gilt die TTL). Pi-hole startet seinen DNS-Dienst nach manchen Änderungen kurz neu; NPMplus
+  wartet dann und versucht es erneut. Einträge mit mehreren Namen in einer Zeile übernimmt NPMplus nie.
+- **AdGuard Home:** Server-URL der Oberfläche, Benutzername und Passwort. Die Einträge sind „DNS-Umschreibungen“; eine
+  TTL gibt es dort nicht. Für https in AdGuard Home unter *Einstellungen › Verschlüsselung* einschalten.
+
+Beim Wechsel des DNS-Servers oder der URL muss das Passwort bzw. der Key neu eingegeben werden. Einträge auf dem
+bisherigen Server entfernt NPMplus dabei nicht automatisch; vorher den Abgleich ausschalten, wenn sie weg sollen.
+
+### UniFi
 
 Legt für die Domains eines Proxy-Hosts einen lokalen DNS-Eintrag auf einem UniFi-Gateway an (z. B. UDM Pro), damit
 Clients im LAN das Ziel direkt bzw. über die LAN-IP von NPMplus erreichen.
@@ -66,7 +83,7 @@ NPMplus gerade aufgerufen wird, plus Admin-Port); hinter einem Reverse-Proxy set
 
 Der Key wird in Logs (Konsole, Log-Viewer) maskiert.
 
-**Einstellungen › UniFi Local DNS:**
+**Einstellungen › Lokales DNS** (mit DNS-Server „UniFi“):
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -86,7 +103,7 @@ ungeprüft geht der Key nur an `127.0.0.1`, also z. B. an den UniFi API Guard au
 Darunter stehen alle von NPMplus verwalteten Einträge, Fehler und der Button **„Jetzt synchronisieren“**. Fehler,
 Guard-Details und Fingerprint sehen nur Admins.
 
-**Pro Proxy-Host** („Lokaler DNS-Eintrag (UniFi)“): aus, NPMplus-Adresse, Ziel-Host oder eigenes Ziel (IP oder
+**Pro Proxy-Host** („Lokaler DNS-Eintrag“): aus, NPMplus-Adresse, Ziel-Host oder eigenes Ziel (IP oder
 Hostname). IPs werden A/AAAA-Einträge, Hostnamen CNAME-Einträge. Wildcard-Domains werden übersprungen.
 Die Einträge gelten im ganzen LAN, deshalb können nur Admins diese Einstellung ändern. Ist ein Eintrag aktiv,
 können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.

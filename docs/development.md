@@ -142,3 +142,6 @@ Doku und Changelog werden mit jeder Änderung gepflegt.
 
 - **ASN in Zugriffslisten:** Netze eines Providers oder Cloud-Anbieters per ASN freigeben oder sperren (MaxMind
   GeoLite2-ASN über `geoipupdate`). Vorher prüfen, ob das nginx-GeoIP-Modul die ASN-Datenbank lesen kann.
+- **FRITZ!Box als DNS-Server für lokale Einträge:** FRITZ!OS kann bisher keine eigenen DNS-Einträge (z. B.
+  `app.example.com` → LAN-IP) anlegen, weder in der Oberfläche noch per TR-064. Bei jedem neuen FRITZ!OS prüfen;
+  einbauen als weiterer Anbieter in `backend/lib/hotte-dns-providers.js`.
