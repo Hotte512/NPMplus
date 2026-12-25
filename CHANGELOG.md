@@ -29,6 +29,7 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
 ### Behoben
+- `npmplus-hotte update`: Meldung „tmp: unbound variable“ am Ende eines erfolgreichen Updates.
 - **ⓘ-Hinweise in Dialogen zeigten nichts:** Seit dem Upstream-Umbau der Dialoge erschienen sie unsichtbar hinter
   dem Dialog.
 - **Installer-Aufruf scheiterte mit „Argument list too long“:** Das Skript ist größer als ein einzelnes

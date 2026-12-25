@@ -2607,7 +2607,7 @@ versions() {
     tail -n 8 <<< "$all" | sed 's/^/  /'
 }
 update() {
-    local want=${1:-$(channel)} tmp
+    local want=${1:-$(channel)}
     [[ "$want" =~ ^(stable|main|v?[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+)$ ]] ||
         { echo "Unbekannte Wahl: $want (stable, main oder eine Version)" >&2; return 1; }
     tmp=$(mktemp)
