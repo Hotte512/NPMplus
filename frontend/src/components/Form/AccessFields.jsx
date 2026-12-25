@@ -14,6 +14,7 @@ import { AccessListRowExtras } from "src/components/Form/AccessListRowExtras";
 import { useAccessLists } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { selectClassNames } from "src/modules/Select";
+import { HotteAccessPreview } from "./HotteAccessPreview";
 
 const OptionContent = (label, subLabel, icon) => (
 	<div className="flex-fill">
@@ -244,6 +245,7 @@ export function AccessFields({ location, name, typeFieldName, authRequest, disab
 						<T id="access-list.pass-auth-warning" />
 					</p>
 				)}
+			{data && acls.length > 0 && <HotteAccessPreview acls={acls} suspendName={suspendName} />}
 		</div>
 	);
 }
