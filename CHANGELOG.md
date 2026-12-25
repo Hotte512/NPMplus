@@ -6,6 +6,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 ## 2026-12-25
 
 ### Neu
+- **Warnung bei Satisfy Any:** Wer Satisfy Any in einer Zugriffsliste umschaltet, sieht vor dem Speichern, welche Hosts
+  die Liste nutzen und damit mit betroffen sind.
 - **Freigabekanal `hotte-stable`:** Neue Builds werden erst nach 3 Tagen als `hotte-stable` freigegeben, das
   nächtliche Update holt standardmäßig nur diese. Mit `CHANNEL=main` gibt es jeden Build sofort, mit
   `CHANNEL=<Version>` bleibt der Host fest auf einer Version (auch zum Zurückgehen). Sicherheits-Builds lassen sich

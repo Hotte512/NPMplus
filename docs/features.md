@@ -134,6 +134,11 @@ Eine Anfrage muss nacheinander durch zwei Prüfungen:
 
 „Intern ohne Passwort, extern mit Passwort“ heißt also genau: **Satisfy Any an**.
 
+Satisfy Any ist eine Einstellung der **Liste** und gilt für alle Hosts, die sie nutzen. Wer den Schalter umlegt, sieht
+im Zugriffslisten-Dialog vor dem Speichern, welche Hosts betroffen sind. In einer Liste nur mit IP-Regeln ist Satisfy
+Any an harmlos: Es wirkt erst an Hosts, an denen diese Liste an erster Stelle steht und zusätzlich eine Liste mit
+Benutzern hängt. Länderlisten brauchen es nie.
+
 Private Adressen (`192.168.1.x` usw.) haben kein Land. In einer Länder-Whitelist muss deshalb **„Private IPs (inkl.
 localhost)“** dabei sein, sonst ist das Heimnetz gesperrt; für Tailscale, NetBird und Co. zusätzlich „CGNAT“.
 
