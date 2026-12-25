@@ -425,6 +425,7 @@
 	"host.x-frame-options.info": "Legt fest, ob andere Webseiten diese Seite in einem iframe einbetten dürfen (Schutz vor Clickjacking):\n• SAMEORIGIN: nur Seiten derselben Domain dürfen einbetten (Standard).\n• DENY: Einbetten ist überall verboten.\n• none: der Header wird entfernt, jede Seite darf einbetten (z. B. für Dashboards wie Home Assistant).\n• upstream: der Wert des Ziel-Servers wird unverändert weitergegeben.",
 	"hosts": "Hosts",
 	"hotte.access-preview.first": "Satisfy Any {any, select, yes {an} other {aus}}, aus der ersten Liste „{name}“: Mit Satisfy Any reicht eine passende IP-Regel oder das Passwort, ohne braucht es beides.",
+	"hotte.access-preview.hint.geo-only-restricts": "Die Länder-Whitelist lässt niemanden zusätzlich rein, sie schränkt nur ein. Andere Besucher aus diesen Ländern scheitern an den IP-Regeln: die IP-Listen an diesem Host entfernen, oder eine Liste mit Benutzern dazunehmen und Satisfy Any in der ersten Liste einschalten.",
 	"hotte.access-preview.hint.no-private": "Die Länder-Whitelist enthält „Private IPs“ nicht, das Heimnetz ist deshalb gesperrt.",
 	"hotte.access-preview.hint.only-private": "Die Länder-Whitelist enthält nur „Private IPs“, jeder Zugriff von außen ist gesperrt, auch mit Passwort.",
 	"hotte.access-preview.hint.satisfy-not-first": "Eine andere Liste nutzt Satisfy Any, das zählt aber nur in der ersten Liste. Diese Liste nach oben schieben.",

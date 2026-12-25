@@ -425,6 +425,7 @@
 	"host.x-frame-options.info": "Controls whether other websites may embed this page in an iframe (clickjacking protection):\n• SAMEORIGIN: only pages on the same domain may embed it (default).\n• DENY: embedding is never allowed.\n• none: the header is removed, any page may embed it (e.g. for dashboards like Home Assistant).\n• upstream: the target server's value is passed through unchanged.",
 	"hosts": "Hosts",
 	"hotte.access-preview.first": "Satisfy Any {any, select, yes {on} other {off}}, taken from the first list \"{name}\": with it, a matching IP rule or the password is enough, without it both are needed.",
+	"hotte.access-preview.hint.geo-only-restricts": "The country whitelist does not let anyone in on its own, it only restricts. Other visitors from these countries are stopped by the IP rules: remove the IP lists from this host, or add a list with users and switch on Satisfy Any in the first list.",
 	"hotte.access-preview.hint.no-private": "The country whitelist does not contain \"Private IPs\", so the home network is blocked.",
 	"hotte.access-preview.hint.only-private": "The country whitelist only contains \"Private IPs\", so every access from outside is blocked, even with the password.",
 	"hotte.access-preview.hint.satisfy-not-first": "Another list uses Satisfy Any, but it only counts in the first list. Move that list to the top.",

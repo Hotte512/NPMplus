@@ -85,7 +85,7 @@ export function previewAccess(lists) {
 	for (const rule of merged.rules) {
 		if (rule.directive !== "allow" || rule.address === "all") continue;
 		const ip = sampleIp(rule.address.trim());
-		if (ipv4ToInt(ip) === null) continue;
+		if (ipv4ToInt(ip) === null || visitors.some((v) => v.ip === ip)) continue;
 		if (isPrivate(ip) || isCgnat(ip)) {
 			visitors.push({ key: "rule-private", ip, country: isCgnat(ip) ? "cgnat" : "private" });
 		} else {
@@ -118,9 +118,12 @@ export function previewAccess(lists) {
 	if (merged.whitelist && !merged.allow.has("private")) hints.push("no-private");
 	if (merged.whitelist && countries.length === 0) hints.push("only-private");
 	if (lists.slice(1).some((l) => l.satisfyAny) && !merged.satisfyAny) hints.push("satisfy-not-first");
+	const rows = visitors.map((v) => ({ ...v, result: decide(merged, v) }));
+	if (merged.whitelist && rows.some((r) => r.key === "outside-allowed" && r.result === "ip"))
+		hints.push("geo-only-restricts");
 	return {
 		merged,
-		rows: visitors.map((v) => ({ ...v, result: decide(merged, v) })),
+		rows,
 		hints,
 	};
 }
