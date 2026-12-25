@@ -6,6 +6,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 ## 2026-12-25
 
 ### Neu
+- **Footer:** Installationen ohne festgelegten Kanal (installiert vor den Kanälen) zeigen „Empfohlen: auf stable
+  wechseln“; wechseln mit `npmplus-hotte update stable`.
 - **Anonyme Nutzungszählung:** Einmal am Tag lädt NPMplus eine 1-Byte-Datei von GitHub, damit die Zahl der
   Installationen grob sichtbar wird. Es werden keine Daten gesendet. Standard an, abschalten unter Einstellungen ›
   Hotte oder mit `HOTTE_USAGE_PING=false`. Der Installer weist darauf hin, Details in der README.
