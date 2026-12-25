@@ -475,6 +475,57 @@ apply_guard_admin_allow_docker() {
             | .services["unifi-api-guard"].environment.GUARD_ADMIN_ALLOW = $n end' <<< "$CARRY_JSON")
 }
 
+# GeoIP-Datenbanken: NPMplus erwartet sie seit 12/2026 unter /data/geoip und hält beim Start an, solange noch
+# *.mmdb unter /data/goaccess/geoip liegen. Pfade weiterer Dienste (z. B. geoipupdate aus der community-scripts-
+# Vorlage) und Bind-Mounts von NPMplus werden umgeschrieben, die Dateien vor dem Schreiben der compose.yaml verschoben.
+GEOIP_MOVED_SVCS=()
+geoip_old_dirs() { printf '%s\n' "$NPMPLUS_DATA/goaccess/geoip" "$NPMPLUS_DATA/etc/goaccess/geoip"; }
+migrate_geoip_paths() {
+    local old new="$NPMPLUS_DATA/geoip" i changed
+    while read -r old; do
+        if [[ -n "$EXTRA_JSON" ]]; then
+            changed=$(jq -r --arg o "$old" '.services | to_entries[]
+                | select([.value.volumes // [] | .[] | .source? // empty | select(. == $o or startswith($o + "/"))] | length > 0)
+                | .key' <<< "$EXTRA_JSON")
+            if [[ -n "$changed" ]]; then
+                EXTRA_JSON=$(jq -c --arg o "$old" --arg n "$new" '.services |= map_values(
+                    if .volumes then .volumes |= map(if (.source? // "") == $o or ((.source? // "") | startswith($o + "/"))
+                        then .source = $n + (.source | ltrimstr($o)) else . end) else . end)' <<< "$EXTRA_JSON")
+                # shellcheck disable=SC2206 # Dienstnamen ohne Leerzeichen
+                GEOIP_MOVED_SVCS+=($changed)
+                info "GeoIP-Pfad von ${changed//$'\n'/, }: $old -> $new (neuer Ort für NPMplus)"
+            fi
+        fi
+        for i in "${!EXTRA_VOLUMES[@]}"; do
+            if [[ "${EXTRA_VOLUMES[$i]}" == *"\"$old:"* || "${EXTRA_VOLUMES[$i]}" == *"\"$old/"* ]]; then
+                EXTRA_VOLUMES[i]=${EXTRA_VOLUMES[$i]//\"$old/\"$new}
+                GEOIP_MOVED_SVCS+=(npmplus)
+            fi
+        done
+    done <<< "$(geoip_old_dirs)"
+    # Bind-Mounts von NPMplus auf den alten Ort im Container: Ziel ist jetzt /data/geoip
+    for i in "${!EXTRA_VOLUMES[@]}"; do
+        if [[ "${EXTRA_VOLUMES[$i]}" =~ :/data(/etc)?/goaccess/geoip(:ro)?\"$ ]]; then
+            EXTRA_VOLUMES[i]=$(sed -E 's#:/data(/etc)?/goaccess/geoip(:ro)?"$#:/data/geoip\2"#' <<< "${EXTRA_VOLUMES[$i]}")
+            GEOIP_MOVED_SVCS+=(npmplus)
+        fi
+    done
+}
+move_geoip_files() {
+    local old new="$NPMPLUS_DATA/geoip"
+    while read -r old; do
+        [[ -d "$old" ]] && [[ -n "$(find "$old" -name '*.mmdb' 2> /dev/null)" ]] || continue
+        if [[ "$DRY_RUN" == 1 ]]; then
+            printf '   [dry-run] GeoIP-Datenbanken %s -> %s verschieben\n' "$old" "$new"
+            continue
+        fi
+        mkdir -p "$new"
+        cp -a "$old/." "$new/"
+        rm -rf "$old"
+        ok "GeoIP-Datenbanken nach $new verschoben (NPMplus erwartet sie dort)."
+    done <<< "$(geoip_old_dirs)"
+}
+
 carry_or_empty() { if [[ -n "$CARRY_JSON" ]]; then printf '%s' "$CARRY_JSON"; else printf '{}'; fi; }
 
 # print_env DIENST "K=V"... – Vorgaben des Installers; bisherige Werte und weitere Variablen der eigenen
@@ -583,6 +634,8 @@ review_compose_changes() {
     [[ "$CROWDSEC" == yes ]] || allowed+=',["services","npmplus","environment","LOGROTATE"]'
     # bewusst geändert: Image-Kanal (CHANNEL) und ggf. GUARD_ADMIN_ALLOW (GUARD_ADMIN_ALLOW_DOCKER)
     allowed+=',["services","npmplus","image"],["services","npmplus","environment","HOTTE_CHANNEL"]'
+    local svc
+    for svc in "${GEOIP_MOVED_SVCS[@]}"; do allowed+=',["services","'"$svc"'","volumes"]'; done
     [[ -n "${GUARD_ADMIN_ALLOW_DOCKER:-}" ]] && allowed+=',["services","unifi-api-guard","environment","GUARD_ADMIN_ALLOW"]'
     allowed+=']'
     losses=$(jq -rn --argjson old "$OLD_JSON" --argjson new "$new" --argjson allowed "$allowed" "$LOSS_JQ")
@@ -2587,6 +2640,7 @@ update_compose() {
     resolve_channel
     apply_guard_admin_allow_docker
     filter_extra_services
+    migrate_geoip_paths
     probe_helper_limits
     validate_compose
     review_compose_changes
@@ -2596,6 +2650,7 @@ update_compose() {
         COMPOSE_MASK=1 generate_compose
         return 0
     fi
+    move_geoip_files
     if generate_compose | write_file_with_backup "$COMPOSE_FILE"; then
         ok "compose.yaml aktualisiert: $COMPOSE_FILE"
     else
@@ -2796,6 +2851,7 @@ main() {
     resolve_channel
     apply_guard_admin_allow_docker
     filter_extra_services
+    migrate_geoip_paths
     print_plan
 
     if [[ "$DRY_RUN" == 1 ]]; then
@@ -2838,6 +2894,7 @@ main() {
         return
     fi
 
+    move_geoip_files
     if generate_compose | write_file_with_backup "$COMPOSE_FILE"; then
         ok "compose.yaml geschrieben: $COMPOSE_FILE"
     else

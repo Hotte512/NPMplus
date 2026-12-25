@@ -243,7 +243,9 @@ auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository b
 - **Erneut ausführen** ist gefahrlos, z. B. um CrowdSec oder den Guard nachträglich zu aktivieren. Die bisherige
   `compose.yaml` liefert die Vorgaben (Zeitzone, ACME-E-Mail, Guard, CrowdSec); zusätzliche Einträge des
   NPMplus-Dienstes – übernommen oder von Hand ergänzt: Umgebungsvariablen, Bind-Mounts, `dns:`, `cap_add` – bleiben
-  erhalten, ebenso weitere Dienste (z. B. `geoipupdate`) samt ihrer Volumes und Netze. Eine geänderte
+  erhalten, ebenso weitere Dienste (z. B. `geoipupdate`) samt ihrer Volumes und Netze. GeoIP-Datenbanken unter
+  `/opt/npmplus/goaccess/geoip` (alte community-scripts-Vorlage) verschiebt `--update` nach `/opt/npmplus/geoip` und
+  passt den Pfad von `geoipupdate` an; NPMplus startet sonst nicht. Eine geänderte
   `compose.yaml` wird vorher als `compose.yaml.bak-<Datum>` gesichert, Daten bleiben. Abgewählte Dienste werden gestoppt und entfernt, ihre
   Daten unter `/opt/…` bleiben.
 - **Automatische Updates** (`AUTO_UPDATE=yes`) aktualisieren nur die **Container** (neue Images, Neustart, alte
