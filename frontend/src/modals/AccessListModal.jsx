@@ -16,6 +16,7 @@ import {
 	toClientRows,
 	toItemRows,
 } from "src/components";
+import { HotteSatisfyAnyNotice } from "src/components/Form/HotteSatisfyAnyNotice";
 import { useAccessList, useAccessLists, useGroupSuggestions, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
@@ -242,6 +243,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 																	</Field>
 																</span>
 															</label>
+															<HotteSatisfyAnyNotice id={id} saved={data?.satisfyAny} />
 														</div>
 														<div>
 															<label className="row cursor-pointer" htmlFor="passAuth">

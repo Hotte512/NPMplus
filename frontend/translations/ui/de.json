@@ -445,6 +445,8 @@
 	"hotte.access-preview.visitor.rule-private": "Erlaubtes Netz ({ip})",
 	"hotte.access-preview.visitor.rule-public": "Erlaubte Adresse {ip}",
 	"hotte.access-preview.visitor.rule-public-country": "Erlaubte Adresse {ip} (aus {country})",
+	"hotte.satisfy-any.affects": "Satisfy Any gehört zur Liste und ändert sich {count, plural, one {für den Host} other {für alle # Hosts}}, die sie nutzen:",
+	"hotte.satisfy-any.affects.hint": "Es wirkt nur dort, wo diese Liste an erster Stelle steht und zusätzlich eine Liste mit Benutzern (Passwort) zugewiesen ist. In einer Liste nur mit IP-Regeln ist Satisfy Any an harmlos.",
 	"hotte.tls.certificate.info": "Das TLS-Zertifikat für HTTPS. „Neues Zertifikat anfordern“ holt eins von Let's Encrypt (bzw. dem eingestellten ACME-Server); ohne Zertifikat ist der Host nur per HTTP erreichbar.",
 	"hotte.tls.mtls-certificate.info": "CA-Zertifikat für Mutual TLS: Nur Clients mit einem von dieser CA signierten Client-Zertifikat werden durchgelassen.",
 	"http-only": "HTTP Only",

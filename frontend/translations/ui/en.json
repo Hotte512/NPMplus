@@ -445,6 +445,8 @@
 	"hotte.access-preview.visitor.rule-private": "Allowed network ({ip})",
 	"hotte.access-preview.visitor.rule-public": "Allowed address {ip}",
 	"hotte.access-preview.visitor.rule-public-country": "Allowed address {ip} (from {country})",
+	"hotte.satisfy-any.affects": "Satisfy Any is a setting of this list and changes {count, plural, one {the host} other {all # hosts}} using it:",
+	"hotte.satisfy-any.affects.hint": "It only has an effect where this list is first and a list with users (password) is assigned as well. In a list with only IP rules, Satisfy Any on is harmless.",
 	"hotte.tls.certificate.info": "The TLS certificate used for HTTPS. \"Request a new certificate\" gets one from Let's Encrypt (or the configured ACME server); without a certificate the host is only reachable via HTTP.",
 	"hotte.tls.mtls-certificate.info": "CA certificate for mutual TLS: only clients presenting a client certificate signed by this CA are let in.",
 	"http-only": "HTTP Only",
