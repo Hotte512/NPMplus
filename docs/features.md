@@ -121,40 +121,61 @@ können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.
 
 ### Länder, Passwort und IP-Regeln kombinieren
 
-So wirken die Teile einer Zugriffsliste zusammen:
+Eine Anfrage muss nacheinander durch zwei Prüfungen:
 
-- **Länder** (Reiter „Länder“) werden **immer zuerst und zusätzlich** geprüft. Wer aus einem nicht erlaubten Land
-  kommt, wird abgewiesen, auch mit richtigem Passwort.
-- **Regeln** (IP-Adressen) und **Autorisierungen** (Benutzer mit Passwort) gelten danach. Ohne „Satisfy Any“ muss beides
-  passen. Mit „Satisfy Any“ reicht eins von beiden: passende IP **oder** Passwort.
-- Private Adressen (`192.168.1.x` usw.) haben kein Land. In einer Whitelist muss deshalb **„Private IPs (inkl.
-  localhost)“** mit ausgewählt sein, sonst ist der Host von zuhause gesperrt. Über Tailscale, NetBird und Co. braucht es
-  zusätzlich „CGNAT“.
+1. **Länder** (Reiter „Länder“): kommt die Anfrage aus einem erlaubten Land? Wenn nicht, ist sie sofort gesperrt,
+   auch mit richtigem Passwort.
+2. **Zugang**: hier gibt es zwei Türen, die **IP-Tür** (Reiter „Regeln“, z. B. `allow 192.168.1.0/24`) und die
+   **Passwort-Tür** (Reiter „Autorisierungen“).
+   - **ohne „Satisfy Any“** müssen **beide** Türen aufgehen: richtige IP **und** Passwort. Von außen kommt dann
+     niemand rein, intern braucht es trotzdem das Passwort.
+   - **mit „Satisfy Any“** reicht **eine** Tür: intern geht die IP-Tür auf (kein Passwort), von außen bleibt sie zu,
+     also kommt die Passwortabfrage.
 
-**Beispiel: intern ohne Passwort, von außen mit Passwort, nur aus Deutschland und Polen.** Am einfachsten mit **einer**
-Liste:
+„Intern ohne Passwort, extern mit Passwort“ heißt also genau: **Satisfy Any an**.
 
-1. **Zugriffslisten** → **Zugriffsliste hinzufügen**, Name z. B. „Intern frei, extern Passwort (DE/PL)“.
-2. Reiter **Details**: **Satisfy Any** einschalten.
-3. Reiter **Autorisierungen**: Benutzer mit Passwort anlegen.
-4. Reiter **Regeln**: `allow` für das Heimnetz, z. B. `192.168.1.0/24`. Die abschließende Regel „alle anderen
-   ablehnen“ fügt NPMplus selbst hinzu.
-5. Reiter **Länder**: Modus **Whitelist**, Länder **Deutschland**, **Polen** und **Private IPs (inkl. localhost)**.
-6. Im Proxy-Host-Dialog unter **Globale Zugriffslisten** die Liste zuweisen und speichern.
+Private Adressen (`192.168.1.x` usw.) haben kein Land. In einer Länder-Whitelist muss deshalb **„Private IPs (inkl.
+localhost)“** dabei sein, sonst ist das Heimnetz gesperrt; für Tailscale, NetBird und Co. zusätzlich „CGNAT“.
 
-Ergebnis:
+**Vorschau im Proxy-Host-Dialog:** Unter den zugewiesenen Listen zeigt „Vorschau: Wer kommt rein?“, was für Heimnetz
+und Zugriffe von außen gilt (frei, Passwort, gesperrt), und warnt bei typischen Fehlern, z. B. fehlenden „Private IPs“
+oder „Satisfy Any“ in der falschen Liste. Die Vorschau ändert sich sofort beim Hinzufügen, Verschieben oder Aussetzen
+einer Liste.
+
+#### Baukasten: mehrere kleine Listen
+
+Mehrere Listen an einem Host werden zu einer zusammengeführt: Benutzer, IP-Regeln und erlaubte Länder aller Listen
+gelten gemeinsam (Länder aus einer Blacklist werden von einer Whitelist abgezogen). **Nur aus der ersten Liste** kommen
+„Satisfy Any“, die Antwort für gesperrte Länder und ob nach den IP-Regeln alle anderen erlaubt oder abgelehnt werden.
+
+Beispiel: intern ohne Passwort, von außen mit Passwort, nur aus Deutschland und Polen.
+
+| Liste | Einstellungen |
+| --- | --- |
+| **„Intern“** | Details: **Satisfy Any** an. Regeln: `allow 192.168.1.0/24`. |
+| **„Passwort“** | Autorisierungen: Benutzer mit Passwort. |
+| **„Nur DE/PL“** | Länder: **Whitelist** mit **Deutschland**, **Polen** und **Private IPs (inkl. localhost)**. |
+
+Im Proxy-Host-Dialog unter **Globale Zugriffslisten** in dieser Reihenfolge zuweisen: **Intern → Passwort → Nur
+DE/PL**. Ergebnis:
 
 | Besucher | Ergebnis |
 | --- | --- |
-| aus dem Heimnetz (`192.168.1.x`) | kommt ohne Passwort durch |
-| aus Deutschland oder Polen, von außen | muss das Passwort eingeben |
-| aus einem anderen Land | wird abgewiesen (Antwort einstellbar im Reiter „Länder“) |
+| aus dem Heimnetz (`192.168.1.x`) | frei, ohne Passwort |
+| von außen aus Deutschland oder Polen | Passwort |
+| von außen aus einem anderen Land | gesperrt (Antwort einstellbar im Reiter „Länder“) |
 
-**Mehrere Listen an einem Host** werden zu einer zusammengeführt: Benutzer, IP-Regeln und erlaubte Länder aller Listen
-gelten gemeinsam, Länder aus einer Blacklist werden von einer Whitelist abgezogen. Die Reihenfolge ist dabei fast egal,
-nur drei Einstellungen kommen aus der **ersten** Liste: „Satisfy Any“, die Antwort für abgewiesene Länder und ob nach den
-IP-Regeln alle anderen erlaubt oder abgelehnt werden. Wer Länder und Passwort in getrennten Listen pflegt, setzt also die
-Liste mit „Satisfy Any“ und den IP-Regeln nach oben.
+Hosts ohne Länderbeschränkung bekommen nur „Intern“ und „Passwort“. Dabei gilt:
+
+- **„Intern“ gehört nach oben.** Steht „Passwort“ vorne, ist „Satisfy Any“ aus: dann braucht es interne IP **und**
+  Passwort, von außen kommt niemand mehr rein.
+- **„Private IPs“ in jede Länder-Whitelist.** Alternativ kann auch „Intern“ eine Whitelist nur mit „Private IPs“
+  bekommen. Das funktioniert aber nur zusammen mit einer Länderliste: Ein Host mit „Intern“ ohne weitere Länderliste
+  hätte sonst eine Whitelist nur aus „Private IPs“, und jeder Zugriff von außen wäre gesperrt, auch mit Passwort.
+- Weitere Länderlisten addieren sich: „Nur DE/PL“ und „Nur AT“ zusammen erlauben DE, PL und AT.
+
+Alles in **einer** Liste geht genauso: Satisfy Any an, Benutzer, `allow 192.168.1.0/24` und die Länder-Whitelist in
+derselben Liste.
 
 ## Zertifikate: DNS-Challenge über http.net
 
