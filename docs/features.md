@@ -28,7 +28,7 @@ daneben schließt sie wieder. Der Schalter daneben wird dabei nicht umgeschaltet
 ACME-Weiterleitung, CrowdSec-Bouncer und AppSec, Request- und Response-Buffering, Komprimierung durch Upstream,
 fancyindex, lokaler DNS-Eintrag (UniFi), X-Frame-Options, Auth Request und Auth-Request-Upstream, im Reiter „TLS“
 außerdem Zertifikat, HTTPS erzwingen, HTTP/3, HSTS, HSTS-Subdomains, die mTLS-Optionen, Schlüssel wiederverwenden und
-DNS-Challenge. Der Dialog ist extra breit, damit weniger gescrollt werden muss. Die Texte gibt es auf
+DNS-Challenge. Der Dialog ist extra breit; ab 1200 px Fensterbreite stehen die Optionen in zwei Spalten, darunter wie bisher untereinander. Die Texte gibt es auf
 Deutsch und Englisch, andere Sprachen zeigen die englische Fassung.
 
 ## Proxy-Hosts: ACME-Challenges an das Ziel weiterleiten

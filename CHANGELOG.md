@@ -15,6 +15,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 
 ### Geändert
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
+- Proxy-Host-Dialog: Auf breiten Bildschirmen (ab 1200 px) stehen die Optionen in zwei Spalten, auf kleineren wie
+  bisher untereinander.
 - Der Starttest im Build prüft auch ein Update von der vorigen Version auf denselben Daten und stoppt bei neuen
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
