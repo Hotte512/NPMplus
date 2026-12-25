@@ -108,7 +108,7 @@ können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.
 - **Abschalten:** Schalter „Aktiv“ im Zugriffslisten-Dialog oder „Deaktivieren“ im Menü der Tabelle. Eine
   abgeschaltete Liste bleibt allen Hosts und Locations zugewiesen, wird aber nirgends angewendet, bis sie wieder
   eingeschaltet wird. Sie ist mit „Abgeschaltet“ markiert.
-- **Pro Host aussetzen:** Im Proxy-Host-Dialog (Reiter „Zugriff“) hat jede zugewiesene Liste einen Pause-Knopf. Die
+- **Pro Host aussetzen:** Im Proxy-Host-Dialog (Bereich „Globale Zugriffslisten“) hat jede zugewiesene Liste einen Pause-Knopf. Die
   Liste bleibt zugewiesen, gilt für diesen Host aber nicht, bis sie wieder angewendet wird. Die Proxy-Host-Tabelle
   markiert solche Hosts mit „Ausgesetzt“.
 - **Details:** Das ⓘ neben einer zugewiesenen Liste zeigt Regeln, Benutzer, Länder, Optionen und Notizen, der Stift
@@ -118,6 +118,43 @@ können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.
   Domain öffnet den Proxy-Host-Dialog.
 - Ohne die Berechtigung, alle Einträge zu sehen, erscheinen nur die eigenen Proxy-Hosts.
 - Die Suche findet Name, Notizen und die Domains der verwendenden Hosts.
+
+### Länder, Passwort und IP-Regeln kombinieren
+
+So wirken die Teile einer Zugriffsliste zusammen:
+
+- **Länder** (Reiter „Länder“) werden **immer zuerst und zusätzlich** geprüft. Wer aus einem nicht erlaubten Land
+  kommt, wird abgewiesen, auch mit richtigem Passwort.
+- **Regeln** (IP-Adressen) und **Autorisierungen** (Benutzer mit Passwort) gelten danach. Ohne „Satisfy Any“ muss beides
+  passen. Mit „Satisfy Any“ reicht eins von beiden: passende IP **oder** Passwort.
+- Private Adressen (`192.168.1.x` usw.) haben kein Land. In einer Whitelist muss deshalb **„Private IPs (inkl.
+  localhost)“** mit ausgewählt sein, sonst ist der Host von zuhause gesperrt. Über Tailscale, NetBird und Co. braucht es
+  zusätzlich „CGNAT“.
+
+**Beispiel: intern ohne Passwort, von außen mit Passwort, nur aus Deutschland und Polen.** Am einfachsten mit **einer**
+Liste:
+
+1. **Zugriffslisten** → **Zugriffsliste hinzufügen**, Name z. B. „Intern frei, extern Passwort (DE/PL)“.
+2. Reiter **Details**: **Satisfy Any** einschalten.
+3. Reiter **Autorisierungen**: Benutzer mit Passwort anlegen.
+4. Reiter **Regeln**: `allow` für das Heimnetz, z. B. `192.168.1.0/24`. Die abschließende Regel „alle anderen
+   ablehnen“ fügt NPMplus selbst hinzu.
+5. Reiter **Länder**: Modus **Whitelist**, Länder **Deutschland**, **Polen** und **Private IPs (inkl. localhost)**.
+6. Im Proxy-Host-Dialog unter **Globale Zugriffslisten** die Liste zuweisen und speichern.
+
+Ergebnis:
+
+| Besucher | Ergebnis |
+| --- | --- |
+| aus dem Heimnetz (`192.168.1.x`) | kommt ohne Passwort durch |
+| aus Deutschland oder Polen, von außen | muss das Passwort eingeben |
+| aus einem anderen Land | wird abgewiesen (Antwort einstellbar im Reiter „Länder“) |
+
+**Mehrere Listen an einem Host** werden zu einer zusammengeführt: Benutzer, IP-Regeln und erlaubte Länder aller Listen
+gelten gemeinsam, Länder aus einer Blacklist werden von einer Whitelist abgezogen. Die Reihenfolge ist dabei fast egal,
+nur drei Einstellungen kommen aus der **ersten** Liste: „Satisfy Any“, die Antwort für abgewiesene Länder und ob nach den
+IP-Regeln alle anderen erlaubt oder abgelehnt werden. Wer Länder und Passwort in getrennten Listen pflegt, setzt also die
+Liste mit „Satisfy Any“ und den IP-Regeln nach oben.
 
 ## Zertifikate: DNS-Challenge über http.net
 
