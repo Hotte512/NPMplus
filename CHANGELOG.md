@@ -12,6 +12,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   sofort freigeben, ein Issue mit `[hold stable]` hält die Freigabe an. Der Footer zeigt den Kanal.
 - Installer: `GUARD_ADMIN_ALLOW_DOCKER=yes` macht die Guard-Admin-Oberfläche wieder aus Docker-Netzen erreichbar
   (`no` schaltet es ab, wirkt auch auf vorhandene Installationen).
+- **Zweites Menüband:** Auf den Seiten Proxy Hosts, Upstreams und Zugriffslisten (und anderen Gruppen mit
+  Unterseiten) zeigt ein Band unter dem Hauptmenü alle Seiten der Gruppe. Das Dropdown bleibt wie bisher.
 
 ### Geändert
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
@@ -21,6 +23,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
 ### Behoben
+- **ⓘ-Hinweise in Dialogen zeigten nichts:** Seit dem Upstream-Umbau der Dialoge erschienen sie unsichtbar hinter
+  dem Dialog.
 - **Installer-Aufruf scheiterte mit „Argument list too long“:** Das Skript ist größer als ein einzelnes
   Befehlsargument sein darf. Die Anleitungen laden es jetzt erst herunter (`curl … -o /tmp/npmplus-install.sh &&
   bash /tmp/npmplus-install.sh`) statt `bash -c "$(curl …)"`.
