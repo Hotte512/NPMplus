@@ -153,6 +153,11 @@
 				"$ref": "./paths/logs/source/since/get.json"
 			}
 		},
+		"/access-list-domains": {
+			"get": {
+				"$ref": "./paths/access-list-domains/get.json"
+			}
+		},
 		"/unifi-dns/config": {
 			"get": {
 				"$ref": "./paths/unifi-dns/config/get.json"

@@ -10,6 +10,7 @@ const TIMEOUT = 5000;
 const hostnamePattern = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/iu;
 
 const cache = new Map(); // hostname -> sorted addresses (string[])
+const checks = new Map(); // hostname -> {checked_on, error} of the last lookup, shown in the ui
 let timer = null;
 let running = false;
 
@@ -46,6 +47,10 @@ const resolve = async (hostnames, onlyMissing = false) => {
 	for (const name of new Set([...hostnames].map((h) => h.trim().toLowerCase()))) {
 		if (onlyMissing && cache.has(name)) continue;
 		const addresses = await lookup(name);
+		checks.set(name, {
+			checked_on: new Date().toISOString(),
+			error: addresses === null ? "lookup failed" : addresses.length === 0 ? "no addresses" : "",
+		});
 		if (addresses === null) {
 			if (!cache.has(name)) cache.set(name, []);
 			logger.warn(`Access list domain ${name} could not be resolved, keeping its last addresses`);
@@ -127,9 +132,31 @@ const refresh = async (force = false) => {
 	}
 };
 
+/**
+ * Current addresses and last check of every name used in access list rules
+ *
+ * @param   {Access} access
+ * @returns {Promise<Object[]>}
+ */
+const getStatus = async (access) => {
+	access.can("access_lists:view");
+	const { default: accessListClientModel } = await import("../models/access_list_client.js");
+	const names = new Set(
+		(await accessListClientModel.query().select("address"))
+			.map((c) => c.address?.trim().toLowerCase())
+			.filter(isHostname),
+	);
+	return [...names].sort().map((name) => ({
+		name,
+		addresses: cache.get(name) ?? [],
+		checked_on: checks.get(name)?.checked_on ?? null,
+		error: checks.get(name)?.error ?? "",
+	}));
+};
+
 const initTimer = () => {
 	if (timer) return;
 	timer = setInterval(() => refresh(), INTERVAL);
 };
 
-export default { ensureResolved, expandClients, initTimer, isHostname, refresh, resolve };
+export default { ensureResolved, expandClients, getStatus, initTimer, isHostname, refresh, resolve };

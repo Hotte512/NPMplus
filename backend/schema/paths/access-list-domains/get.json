@@ -1,0 +1,68 @@
+{
+	"operationId": "getAccessListDomains",
+	"summary": "Current addresses of the domain names used in access list rules",
+	"tags": [
+		"access-lists"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": [
+								{
+									"name": "home.example.com",
+									"addresses": [
+										"203.0.113.7"
+									],
+									"checked_on": "2026-12-25T12:00:00.000Z",
+									"error": ""
+								}
+							]
+						}
+					},
+					"schema": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": [
+								"name",
+								"addresses",
+								"checked_on",
+								"error"
+							],
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"addresses": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"checked_on": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"error": {
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

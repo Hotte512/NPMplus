@@ -2,6 +2,7 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { Field, FieldArray, useFormikContext } from "formik";
 import { intl, T } from "src/locale";
+import { HotteRuleDomain } from "./HotteRuleDomain";
 
 const blankClient = { directive: "allow", address: "" };
 
@@ -20,6 +21,9 @@ export function AccessClientFields({ name = "clients" }) {
 		<>
 			<p className="text-secondary">
 				<T id="access-list.help.rules-order" />
+			</p>
+			<p className="text-secondary small">
+				<T id="hotte.rule-domain.help" />
 			</p>
 			<FieldArray name={name} validateOnChange={false}>
 				{({ insert, remove, replace, swap }) => (
@@ -63,6 +67,7 @@ export function AccessClientFields({ name = "clients" }) {
 											)}
 										</Field>
 									</div>
+									<HotteRuleDomain address={clients[idx]?.address} />
 								</div>
 								<div className="col-4 d-flex gap-1 mb-2">
 									{idx > 0 && (

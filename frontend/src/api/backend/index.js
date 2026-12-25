@@ -47,6 +47,7 @@ export * from "./getUpstream";
 export * from "./getUpstreams";
 export * from "./getUser";
 export * from "./getUsers";
+export * from "./hotteAccessListDomains";
 export * from "./mfa";
 export * from "./refreshToken";
 export * from "./renewCertificate";
