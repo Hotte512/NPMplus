@@ -4,6 +4,7 @@ import { intl, T } from "src/locale";
 import { previewAccess, testVisitor } from "src/modules/hotteAccessPreview";
 
 // Hotte: shows below the assigned access lists who gets through with this combination.
+const RECIPES = ["country", "own", "password", "password-country"];
 const BADGE = { open: "bg-green-lt", password: "bg-yellow-lt", ip: "bg-red-lt", geo: "bg-red-lt" };
 
 const countryName = (code) => {
@@ -102,6 +103,38 @@ export function HotteAccessPreview({ acls, suspendName }) {
 						<T id={`hotte.access-preview.hint.${hint}`} />
 					</div>
 				))}
+				<details className="small mt-2">
+					<summary className="cursor-pointer">
+						<T id="hotte.access-preview.recipes" />
+					</summary>
+					<table className="table table-sm mt-2 mb-1">
+						<thead>
+							<tr>
+								<th className="ps-0">
+									<T id="hotte.access-preview.recipes.goal" />
+								</th>
+								<th>
+									<T id="hotte.access-preview.recipes.lists" />
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{RECIPES.map((key) => (
+								<tr key={key}>
+									<td className="ps-0">
+										<T id={`hotte.access-preview.recipe.${key}.goal`} />
+									</td>
+									<td>
+										<T id={`hotte.access-preview.recipe.${key}.lists`} />
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+					<div className="text-secondary">
+						<T id="hotte.access-preview.recipes.note" />
+					</div>
+				</details>
 			</div>
 		</div>
 	);
