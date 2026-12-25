@@ -10,6 +10,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   „allow“-Regeln kommen dann auch durch, wenn ihr Land gesperrt ist, z. B. ein Dienst im Ausland mit festen Adressen.
   Neue Listen haben ihn eingeschaltet, bestehende Listen bleiben unverändert (aus). Die Vorschau berücksichtigt ihn.
 - **Vorschau:** Neben jeder erlaubten Adresse steht der Name der Zugriffsliste, aus der sie kommt.
+- **Domainnamen in Zugriffslisten:** Regeln können statt einer IP einen Domainnamen enthalten, z. B. eine
+  DynDNS-Adresse. Er wird alle 5 Minuten neu aufgelöst, die Hosts werden bei einer Änderung automatisch angepasst.
 - **Warnung bei Satisfy Any:** Wer Satisfy Any in einer Zugriffsliste umschaltet, sieht vor dem Speichern, welche Hosts
   die Liste nutzen und damit mit betroffen sind.
 - **Freigabekanal `hotte-stable`:** Neue Builds werden erst nach 3 Tagen als `hotte-stable` freigegeben, das

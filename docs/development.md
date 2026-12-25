@@ -137,3 +137,8 @@ Nichts aus dem eigenen Netz gehört in Code, Doku, Commits, Issues oder Kommenta
 - in Beispielen nur `example.com` / `example.org` und `192.168.1.x` (bzw. RFC-5737-Adressen)
 
 Doku und Changelog werden mit jeder Änderung gepflegt.
+
+## Ideen für später
+
+- **ASN in Zugriffslisten:** Netze eines Providers oder Cloud-Anbieters per ASN freigeben oder sperren (MaxMind
+  GeoLite2-ASN über `geoipupdate`). Vorher prüfen, ob das nginx-GeoIP-Modul die ASN-Datenbank lesen kann.

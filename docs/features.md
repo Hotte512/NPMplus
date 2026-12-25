@@ -151,6 +151,14 @@ oder „Satisfy Any“ in der falschen Liste. Jede erlaubte Adresse aus den Rege
 den typischen Kombinationen (ganzes Land frei, nur eigene Netze, intern frei und extern Passwort, mit und ohne Länder). Die Vorschau ändert sich sofort beim Hinzufügen, Verschieben oder Aussetzen
 einer Liste.
 
+**Domainnamen (DynDNS) in Regeln:** Statt einer IP kann eine Regel einen Domainnamen enthalten, z. B.
+`allow home.example.com`. NPMplus löst ihn beim Speichern und danach alle 5 Minuten auf (IPv4 und IPv6) und trägt die
+aktuellen Adressen ein; ändert sich eine, werden die betroffenen Hosts neu geschrieben und nginx neu geladen. Nach einem
+IP-Wechsel kann es also bis zu 5 Minuten (plus die DNS-Cache-Zeit des Anbieters) dauern, bis der Zugang wieder geht.
+Ist ein Name nicht auflösbar, bleibt seine letzte Adresse; ohne jede Adresse greift das abschließende „deny all“, der
+Host wird also nie versehentlich geöffnet. Der DynDNS-Zugang sollte gut geschützt sein: Wer den Eintrag ändern kann,
+bekommt Zugriff. Die Vorschau zeigt solche Regeln als „Aktuelle Adresse von …“.
+
 **Einzelne Adressen trotz Länderliste:** Im Reiter „Regeln“ gibt es den Schalter **„Diese Adressen auch aus
 gesperrten Ländern erlauben“**. Ist er an, umgehen die Adressen aus den „allow“-Regeln dieser Liste die Länderprüfung,
 z. B. die festen Adressen eines Dienstes im Ausland zusammen mit „Nur Deutschland“. „allow all“ und „deny“-Regeln sind
