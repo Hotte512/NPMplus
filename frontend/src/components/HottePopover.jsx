@@ -62,7 +62,8 @@ export function HottePopover({ placement = "auto", content, className, children 
 						<div className="popover-arrow" />
 						<div className={cn("popover-body", className)}>{content}</div>
 					</div>,
-					document.body,
+					// inside a modal <dialog> (top layer) a popover in <body> would stay hidden behind it
+					reference.current?.closest("dialog") ?? document.body,
 				)}
 		</>
 	);
