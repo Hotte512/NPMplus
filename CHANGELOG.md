@@ -21,6 +21,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
 ### Behoben
+- **Hosts mit ACME-Weiterleitung offline** („invalid zone size“ beim nginx-Test): Seit dem Upstream-Update vom
+  24.12. fehlte der Weiterleitung eine Angabe, nginx lehnte die Konfiguration des Hosts ab.
 - **NPMplus startete nach dem Update nicht** (Oberfläche nicht erreichbar, im Browser „Failed to fetch dynamically
   imported module“), wenn GeoIP-Datenbanken noch unter `/opt/npmplus/goaccess/geoip` lagen. Upstream erwartet sie
   jetzt unter `/opt/npmplus/geoip`. `install.sh --update` verschiebt sie und passt den Pfad von `geoipupdate` an.
