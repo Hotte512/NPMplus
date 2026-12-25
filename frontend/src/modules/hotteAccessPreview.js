@@ -32,7 +32,9 @@ export function mergeAccessLists(lists) {
 	const first = lists[0];
 	const last = (first?.clients || []).at(-1);
 	const catchAll = last?.directive === "allow" && last?.address?.trim().toLowerCase() === "all" ? "allow" : "deny";
-	const rules = lists.flatMap((l) => l.clients || []).filter((c) => c.address?.trim().toLowerCase() !== "all");
+	const rules = lists
+		.flatMap((l) => (l.clients || []).map((c) => ({ ...c, list: l.name })))
+		.filter((c) => c.address?.trim().toLowerCase() !== "all");
 	const set = (mode) =>
 		new Set(lists.filter((l) => (l.npmplusGeoMode ?? "deny") === mode).flatMap((l) => l.npmplusGeoCountries || []));
 	const whitelist = lists.some((l) => l.npmplusGeoMode === "allow");
@@ -93,17 +95,18 @@ export function previewAccess(lists) {
 		const ip = sampleIp(rule.address.trim());
 		if (ipv4ToInt(ip) === null || visitors.some((v) => v.ip === ip)) continue;
 		if (isPrivate(ip) || isCgnat(ip)) {
-			visitors.push({ key: "rule-private", ip, country: isCgnat(ip) ? "cgnat" : "private" });
+			visitors.push({ key: "rule-private", ip, list: rule.list, country: isCgnat(ip) ? "cgnat" : "private" });
 		} else if (
 			merged.bypass.some((address) => matches(address, ip)) &&
 			(merged.whitelist || merged.deny.size > 0)
 		) {
-			visitors.push({ key: "rule-public-bypass", ip, country: "XX" });
+			visitors.push({ key: "rule-public-bypass", ip, list: rule.list, country: "XX" });
 		} else {
 			const country = merged.whitelist ? (countries[0] ?? "XX") : "XX";
 			visitors.push({
 				key: merged.whitelist && countries.length ? "rule-public-country" : "rule-public",
 				ip,
+				list: rule.list,
 				country,
 			});
 		}

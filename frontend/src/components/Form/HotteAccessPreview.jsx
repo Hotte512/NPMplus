@@ -34,7 +34,7 @@ export function HotteAccessPreview({ acls, suspendName }) {
 				<table className="table table-sm table-borderless mb-2">
 					<tbody>
 						{rows.map((row) => (
-							<tr key={row.key}>
+							<tr key={`${row.key}-${row.ip}`}>
 								<td className="ps-0">
 									<T
 										id={`hotte.access-preview.visitor.${row.key}`}
@@ -43,6 +43,7 @@ export function HotteAccessPreview({ acls, suspendName }) {
 											country: (row.countries ?? [row.country]).map(countryName).join(", "),
 										}}
 									/>
+									{row.list ? <span className="text-secondary ms-2">· {row.list}</span> : null}
 								</td>
 								<td className="text-end pe-0">
 									<span className={`badge ${BADGE[row.result]}`}>
