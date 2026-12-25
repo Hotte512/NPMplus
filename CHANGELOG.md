@@ -35,6 +35,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Unterseiten) zeigt ein Band unter dem Hauptmenü alle Seiten der Gruppe. Das Dropdown bleibt wie bisher.
 
 ### Geändert
+- **Doku:** README (deutsch und englisch) mit allen neuen Funktionen, Inhaltsverzeichnis in der Funktionsübersicht,
+  Anleitung für ein eigenes Zertifikat der Verwaltungsoberfläche (Port 81) in der Installationsanleitung.
 - Doku: Anleitung, wie Länder, Passwort und IP-Regeln in Zugriffslisten zusammenwirken, mit Beispiel „intern ohne
   Passwort, extern mit Passwort, nur bestimmte Länder“, als eine Liste und als Baukasten aus mehreren Listen.
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.

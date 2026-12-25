@@ -4,6 +4,21 @@ Installation: [installation.md](installation.md).
 
 Alle Beispiele verwenden Platzhalter (`example.com`, `192.168.1.x`).
 
+**Inhalt**
+
+- [Proxy-Hosts: Notizen, Tags und Gruppierung](#proxy-hosts-notizen-tags-und-gruppierung)
+- [Proxy-Hosts: kompakte Tabelle und Spalten](#proxy-hosts-kompakte-tabelle-und-spalten)
+- [Proxy-Hosts: Erklärungen zu den Optionen](#proxy-hosts-erklärungen-zu-den-optionen)
+- [Proxy-Hosts: ACME-Challenges an das Ziel weiterleiten](#proxy-hosts-acme-challenges-an-das-ziel-weiterleiten)
+- [Proxy-Hosts: lokaler DNS-Eintrag (UniFi, Pi-hole, AdGuard Home)](#proxy-hosts-lokaler-dns-eintrag-unifi-pi-hole-adguard-home)
+- [Zugriffslisten: Notizen, Verwendung, Details und Abschalten](#zugriffslisten-notizen-verwendung-details-und-abschalten)
+- [Zertifikate: DNS-Challenge über http.net](#zertifikate-dns-challenge-über-httpnet)
+- [CrowdSec-Seite](#crowdsec-seite)
+- [Log-Viewer](#log-viewer)
+- [Zweites Menüband](#zweites-menüband)
+- [Versionsanzeige im Footer](#versionsanzeige-im-footer)
+- [Hotte-Logo](#hotte-logo)
+
 ## Proxy-Hosts: Notizen, Tags und Gruppierung
 
 - Die frühere Hotte-**Beschreibung** ist seit 24.12. Teil von Upstreams **Notizen** (Reiter „Notizen“). Beim Update

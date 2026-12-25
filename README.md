@@ -6,9 +6,10 @@ Eigene Variante von [NPMplus](https://github.com/ZoeyVid/NPMplus) (Reverse-Proxy
 Nginx Proxy Manager) mit zusätzlichen Funktionen für Homelab und UniFi-Netze. Fertiges Docker-Image:
 `ghcr.io/hotte512/npmplus:hotte-stable` (freigegeben nach 3 Tagen; neuester Build: `:hotte-main`).
 
-> **English:** A community build of NPMplus with extra features: tags/descriptions for proxy hosts, a log viewer,
+> **English:** A community build of NPMplus with extra features: tags and notes for proxy hosts, a log viewer,
 > local DNS records on UniFi gateways (optionally through the permission proxy
-> [UniFi API Guard](https://github.com/Hotte512/unifi-api-guard)), ACME pass-through and an http.net DNS provider.
+> [UniFi API Guard](https://github.com/Hotte512/unifi-api-guard)), Pi-hole or AdGuard Home, access lists with a
+> preview, DynDNS names and per-list country exceptions, ACME pass-through and an http.net DNS provider.
 > One-line installer for Proxmox LXC with optional CrowdSec and UniFi API Guard, see
 > [docs/installation.md](docs/installation.md). Docs are in German; issues in English are welcome.
 
@@ -21,14 +22,19 @@ Nginx Proxy Manager) mit zusätzlichen Funktionen für Homelab und UniFi-Netze. 
 
 | Bereich | Funktion |
 | --- | --- |
-| Proxy-Hosts | Beschreibung, Tags, Gruppierung, kompakte Tabelle mit ein-/ausblendbaren Spalten |
+| Proxy-Hosts | Notizen, Tags, Gruppierung, kompakte Tabelle mit ein-/ausblendbaren Spalten |
+| Proxy-Hosts | Breiter Dialog mit zwei Spalten, ⓘ-Erklärungen zu den Optionen (auch TLS) |
 | Proxy-Hosts | ACME-http-01-Challenges an das Ziel weiterleiten (eigener Port) |
 | Proxy-Hosts | Lokaler DNS-Eintrag auf einem UniFi-Gateway (UniFi Network 9.4+, optional über den [UniFi API Guard](https://github.com/Hotte512/unifi-api-guard)), einem Pi-hole (ab v6) oder AdGuard Home |
-| Zugriffslisten | Beschreibung, Anzeige der Proxy-Hosts, die eine Liste verwenden |
+| Zugriffslisten | Anzeige der Proxy-Hosts, die eine Liste verwenden; Details per ⓘ; Liste abschalten oder pro Host aussetzen |
+| Zugriffslisten | Vorschau „Wer kommt rein?“ mit Testbesucher und Tabelle typischer Kombinationen |
+| Zugriffslisten | Hostnamen (z. B. DynDNS) als Regel, alle 5 Minuten neu aufgelöst, mit Anzeige der aktuellen Adresse |
+| Zugriffslisten | IP-Regeln einer Liste auf Wunsch auch aus gesperrten Ländern erlauben |
 | Zertifikate | DNS-Challenge über http.net, beschränkt auf erlaubte Zonen |
 | Logs | Log-Viewer für nginx-, Certbot- und NPMplus-Logs, API-Keys werden im Log maskiert |
-| Oberfläche | Hotte-Logo im Header, damit die Variante sofort erkennbar ist |
-| Installation | Installer für Proxmox-LXC und vorhandene Debian/Ubuntu-Systeme, optional mit CrowdSec und UniFi API Guard |
+| Oberfläche | Hotte-Logo, Hotte-Version und Kanal im Footer mit Update-Hinweis, zweites Menüband für Unterseiten |
+| Installation | Installer für Proxmox-LXC und vorhandene Debian/Ubuntu-Systeme, optional mit CrowdSec und UniFi API Guard; Befehl `npmplus-hotte` für Updates, Kanal und Versionen |
+| Updates | Kanäle `stable` (nach 3 Tagen freigegeben) und `main`, nächtliches Update, Upstream-Bericht mit Sicherheits-Hinweisen |
 
 Alle Funktionen von NPMplus selbst (CrowdSec, gehärtetes TLS, HTTP/3, …) bleiben erhalten.
 
@@ -60,7 +66,7 @@ services:
     pull_policy: always
 ```
 
-## UniFi API Guard (optional, empfohlen mit UniFi Local DNS)
+## UniFi API Guard (optional, empfohlen mit lokalem DNS über UniFi)
 
 UniFi-API-Keys haben keine Berechtigungsstufen: Wer den Key aus NPMplus erbeutet, könnte die ganze Firewall
 umkonfigurieren. Der [UniFi API Guard](https://github.com/Hotte512/unifi-api-guard) ist ein kleiner Rechte-Proxy

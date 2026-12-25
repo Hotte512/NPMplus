@@ -159,6 +159,13 @@ wird nur installiert, wenn es fehlt.
 
 - **NPMplus:** `https://<IP>:81` (selbstsigniertes Zertifikat). Beim ersten Aufruf legt ein Assistent das
   Admin-Konto an; ein Startpasswort gibt es nicht. Startmeldungen: `docker logs npmplus`.
+- **Eigenes Zertifikat für die Verwaltung (Port 81):** Unter *Zertifikate* ein Zertifikat anlegen, z. B. Let's
+  Encrypt für `npm.example.com` (ohne öffentliche Erreichbarkeit per DNS-Challenge), dessen ID aus der Liste ablesen
+  und in `/opt/npmplus-hotte/compose.yaml` bei `npmplus` unter `environment` `DEFAULT_CERT_ID=<ID>` eintragen, dann
+  `docker compose -f /opt/npmplus-hotte/compose.yaml up -d`. Der Name muss im LAN auf NPMplus zeigen (z. B. lokaler
+  DNS-Eintrag); aufrufen mit `https://npm.example.com:81`. Das Zertifikat gilt auch für den Standard-Server (Aufrufe
+  ohne passenden Host). Alternative nur in der Oberfläche: ein Proxy-Host `npm.example.com` mit Ziel
+  `https://127.0.0.1:81`, Zertifikat und einer Zugriffsliste, die nur das Heimnetz zulässt.
 - **UniFi API Guard:** Das Skript zeigt am Ende das einmalige Einrichtungs-Token (später: `cat /opt/unifi-api-guard/setup-token`, bis die Einrichtung abgeschlossen ist).
   1. `http://<IP>:8091` öffnen, Token eingeben, Admin-Passwort festlegen.
   2. UniFi-Gateway eintragen (z. B. `https://192.168.1.1` und UniFi-API-Key), Fingerprint prüfen, Verbindung testen.
@@ -166,7 +173,8 @@ wird nur installiert, wenn es fehlt.
      Die Vorlage setzt die Regeln automatisch. Ab Guard v1.1.0 lassen sie sich auf der Key-Seite im Formular
      ändern, ohne JSON (Version steht in der Fußzeile des Guards). Empfohlen ist v1.2.0 oder neuer (Sicherheitsfixes,
      Erkennung durch NPMplus); `install.sh --update` holt die aktuelle Version.
-  4. In NPMplus › *Einstellungen › UniFi Local DNS*: Gateway-URL `http://127.0.0.1:8090`, API-Key = Guard-Key.
+  4. In NPMplus › *Einstellungen › Lokales DNS*: DNS-Server „UniFi“, Server-URL `http://127.0.0.1:8090`,
+     API-Key = Guard-Key. Statt UniFi gehen dort auch Pi-hole (ab v6) und AdGuard Home ([Details](features.md#proxy-hosts-lokaler-dns-eintrag-unifi-pi-hole-adguard-home)).
 - **CrowdSec:** Acquis-Datei, `LOGROTATE=true` und Bouncer (`cscli bouncers add npmplus`, Key landet ohne Ausgabe in
   `/opt/npmplus/crowdsec/crowdsec.conf`) richtet das Skript ein, dazu den Machine-Login `npmplus-gui` für die
   CrowdSec-Seite (`/opt/npmplus/crowdsec/lapi-credentials.yaml`, Rechte 0600). Kontrolle:
