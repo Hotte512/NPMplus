@@ -64,12 +64,41 @@ const decide = (merged, visitor) => {
 
 // visitors: home network (an address of the first private allow rule, else 192.168.1.10), outside from an
 // allowed country (or any country without geoblocking) and outside from another country
+const isCgnat = (ip) => matches("100.64.0.0/10", ip);
+
+// a sample address inside an allow rule: the address itself, or .10 in a network
+const sampleIp = (address) => {
+	const [net, bits] = address.split("/");
+	return bits && Number(bits) < 32 ? net.replace(/\.0$/u, ".10") : net;
+};
+
+export function testVisitor(merged, ip, country) {
+	if (ipv4ToInt(ip) === null) return null;
+	const where = isPrivate(ip) ? "private" : isCgnat(ip) ? "cgnat" : (country || "XX").toUpperCase();
+	return decide(merged, { ip, country: where });
+}
+
 export function previewAccess(lists) {
 	const merged = mergeAccessLists(lists);
-	const homeRule = merged.rules.find((r) => r.directive === "allow" && r.address !== "all" && isPrivate(r.address));
-	const homeIp = homeRule ? homeRule.address.split("/")[0].replace(/\.0$/u, ".10") : "192.168.1.10";
 	const countries = [...merged.allow].filter((c) => !PSEUDO.has(c));
-	const visitors = [{ key: "home", ip: homeIp, country: "private" }];
+	const visitors = [];
+	for (const rule of merged.rules) {
+		if (rule.directive !== "allow" || rule.address === "all") continue;
+		const ip = sampleIp(rule.address.trim());
+		if (ipv4ToInt(ip) === null) continue;
+		if (isPrivate(ip) || isCgnat(ip)) {
+			visitors.push({ key: "rule-private", ip, country: isCgnat(ip) ? "cgnat" : "private" });
+		} else {
+			const country = merged.whitelist ? (countries[0] ?? "XX") : "XX";
+			visitors.push({
+				key: merged.whitelist && countries.length ? "rule-public-country" : "rule-public",
+				ip,
+				country,
+			});
+		}
+	}
+	if (!visitors.some((v) => v.key === "rule-private"))
+		visitors.unshift({ key: "home", ip: "192.168.1.10", country: "private" });
 	if (merged.whitelist) {
 		if (countries.length)
 			visitors.push({ key: "outside-allowed", ip: "203.0.113.10", country: countries[0], countries });
