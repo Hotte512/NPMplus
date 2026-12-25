@@ -139,7 +139,8 @@ localhost)“** dabei sein, sonst ist das Heimnetz gesperrt; für Tailscale, Net
 
 **Vorschau im Proxy-Host-Dialog:** Unter den zugewiesenen Listen zeigt „Vorschau: Wer kommt rein?“, was für Heimnetz
 und Zugriffe von außen gilt (frei, Passwort, gesperrt), und warnt bei typischen Fehlern, z. B. fehlenden „Private IPs“
-oder „Satisfy Any“ in der falschen Liste. Die Vorschau ändert sich sofort beim Hinzufügen, Verschieben oder Aussetzen
+oder „Satisfy Any“ in der falschen Liste. Jede erlaubte Adresse aus den Regeln erscheint als eigene Zeile, und unter
+„Testen“ lässt sich eine beliebige IPv4-Adresse mit Ländercode (z. B. `DE`) prüfen. Die Vorschau ändert sich sofort beim Hinzufügen, Verschieben oder Aussetzen
 einer Liste.
 
 #### Baukasten: mehrere kleine Listen

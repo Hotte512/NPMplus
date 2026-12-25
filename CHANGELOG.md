@@ -13,7 +13,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 - Installer: `GUARD_ADMIN_ALLOW_DOCKER=yes` macht die Guard-Admin-Oberfläche wieder aus Docker-Netzen erreichbar
   (`no` schaltet es ab, wirkt auch auf vorhandene Installationen).
 - **Vorschau „Wer kommt rein?“** im Proxy-Host-Dialog: zeigt für Heimnetz und Zugriffe von außen, was die zugewiesenen
-  Zugriffslisten zusammen bewirken (frei, Passwort, gesperrt), und warnt bei typischen Fehlern.
+  Zugriffslisten zusammen bewirken (frei, Passwort, gesperrt), und warnt bei typischen Fehlern. Jede erlaubte Adresse
+  aus den Regeln bekommt eine eigene Zeile, und ein Testfeld prüft eine beliebige IP mit Land.
 - **Befehl `npmplus-hotte` auf dem Host:** zeigt installierte Version, Kanal und verfügbare Versionen und
   aktualisiert auf Wunsch (`npmplus-hotte`, `npmplus-hotte update main`). Das automatische Update bleibt.
 - **Zweites Menüband:** Auf den Seiten Proxy Hosts, Upstreams und Zugriffslisten (und anderen Gruppen mit
@@ -29,6 +30,7 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
 ### Behoben
+- `npmplus-hotte update`: Meldung „tmp: unbound variable“ am Ende eines erfolgreichen Updates.
 - **ⓘ-Hinweise in Dialogen zeigten nichts:** Seit dem Upstream-Umbau der Dialoge erschienen sie unsichtbar hinter
   dem Dialog.
 - **Installer-Aufruf scheiterte mit „Argument list too long“:** Das Skript ist größer als ein einzelnes
