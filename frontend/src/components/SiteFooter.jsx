@@ -1,7 +1,7 @@
 import { IconBook, IconBrandGithub } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useCheckVersion } from "src/hooks";
-import { T } from "src/locale";
+import { intl, T } from "src/locale";
 
 export function SiteFooter() {
 	const { data: versionData } = useCheckVersion();
@@ -116,6 +116,19 @@ export function SiteFooter() {
 									</>
 								) : null}
 							</li>
+							{versionData?.channelSet === false && (
+								<li className="list-inline-item">
+									<a
+										href="https://github.com/Hotte512/NPMplus/blob/claude/hotte-ci/docs/installation.md#erneut-ausführen-updates-deinstallation"
+										className="link-warning"
+										target="_blank"
+										rel="noopener"
+										title={intl.formatMessage({ id: "footer.hotte-no-channel.title" })}
+									>
+										<T id="footer.hotte-no-channel" />
+									</a>
+								</li>
+							)}
 							{versionData?.updateAvailable && (
 								<li className="list-inline-item">
 									<a

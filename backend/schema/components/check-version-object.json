@@ -38,6 +38,11 @@
 			"type": "string",
 			"description": "Image channel of the Hotte build: stable, main or a fixed version",
 			"example": "stable"
+		},
+		"channel_set": {
+			"type": "boolean",
+			"description": "Whether the installer set HOTTE_CHANNEL",
+			"example": true
 		}
 	}
 }

@@ -368,6 +368,8 @@
 	"footer.github": "Repository auf Github",
 	"footer.github-fork": "Fork me on Github",
 	"footer.hotte-based-on": "basiert auf {npmplus} von {author}",
+	"footer.hotte-no-channel": "Empfohlen: auf stable wechseln",
+	"footer.hotte-no-channel.title": "Diese Installation hat keinen Kanal gesetzt und holt jeden neuen Build. Wechseln mit: npmplus-hotte update stable",
 	"footer.hotte-pinned": "fest",
 	"footer.theme-by": "Theme von",
 	"form.unsaved-changes": "Ungespeicherte Änderungen verwerfen?",

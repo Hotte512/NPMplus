@@ -60,6 +60,8 @@ const internalHotteVersion = {
 			update_available: Boolean(latest) && rank(current) !== null && rank(latest) > rank(current),
 			upstream: local.upstream ?? "",
 			channel: CHANNEL,
+			// false for installations from before the channels: they stay on hotte-main until the installer runs again
+			channel_set: Boolean(process.env.HOTTE_CHANNEL?.trim()),
 		};
 	},
 };
