@@ -68,7 +68,16 @@ const internalUnifiDnsConfig = {
 				throw new errs.ValidationError("The URL or DNS server type changed, please enter the API key again");
 			}
 		}
+		// Hotte: the own records belong to the server they were created on; after switching the server (or its url)
+		// they are created anew there, the old ones stay on the old server
+		const before = await db()(TABLE).where({ id: 1 }).first();
+		const moved =
+			before &&
+			((values.provider !== undefined && values.provider !== before.provider) ||
+				(values.url !== undefined &&
+					values.url.replace(TRAILING_SLASHES, "") !== before.url.replace(TRAILING_SLASHES, "")));
 		if (Object.keys(values).length > 0) await db()(TABLE).where({ id: 1 }).update(values);
+		if (moved) await db()("npmplus_unifi_dns_record").delete();
 
 		const row = await internalUnifiDnsConfig.get(access);
 		await internalAuditLog.add(access, {
