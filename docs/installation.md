@@ -39,7 +39,7 @@ Der Container hat kein root-Passwort; Zugang über `pct enter <CTID>` (oder `CT_
 Im Container bzw. in der VM als root:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && bash /tmp/npmplus-install.sh
 ```
 
 **Alpine** bringt weder `bash` noch `curl` mit, dort vorher:
@@ -199,10 +199,9 @@ dabei ignoriert, schon vorhandene Dienste bleiben, wie sie sind):
 ```bash
 ls /opt/compose.yaml.disabled-by-npmplus-hotte-*
 # erst ansehen (Werte als ***), dann ausführen:
-DRY_RUN=1 IMPORT_FROM=/opt/compose.yaml.disabled-by-npmplus-hotte-<Zeit> \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
-IMPORT_FROM=/opt/compose.yaml.disabled-by-npmplus-hotte-<Zeit> \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh
+DRY_RUN=1 IMPORT_FROM=/opt/compose.yaml.disabled-by-npmplus-hotte-<Zeit> bash /tmp/npmplus-install.sh
+IMPORT_FROM=/opt/compose.yaml.disabled-by-npmplus-hotte-<Zeit> bash /tmp/npmplus-install.sh
 ```
 
 Danach läuft der normale Ablauf: Fragen mit den bisherigen Antworten als Vorgabe, `compose.yaml` neu schreiben
@@ -228,11 +227,11 @@ dem passenden Kanal.
 **Neuesten Build von Hand testen**, z. B. um einen Fehler nachzustellen, und danach zurück:
 
 ```bash
-CHANNEL=main MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && CHANNEL=main MODE=update bash /tmp/npmplus-install.sh
 ```
 
 ```bash
-CHANNEL=stable MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && CHANNEL=stable MODE=update bash /tmp/npmplus-install.sh
 ```
 
 Solange `main` eingestellt ist, holt auch das nächtliche Update jeden neuen Build. Mit `CHANNEL=<Version>` geht es
@@ -259,8 +258,8 @@ auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository b
 
   ```bash
   bash install.sh --update
-  # oder ohne heruntergeladene Datei:
-  MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+  # oder neu herunterladen und ausführen:
+  curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && MODE=update bash /tmp/npmplus-install.sh
   ```
 
   `--update` schreibt dabei auch die `compose.yaml` mit den bisherigen Antworten neu (alte Fassung als `.bak-<Zeit>`)
@@ -315,7 +314,7 @@ auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository b
   Installation:
 
   ```bash
-  GUARD_ADMIN_ALLOW_DOCKER=yes MODE=update bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh)"
+  curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && GUARD_ADMIN_ALLOW_DOCKER=yes MODE=update bash /tmp/npmplus-install.sh
   ```
 
   Installationen von vor dem 24.12. behalten ihre bisherige Liste (mit `172.16.0.0/12`), bis `GUARD_ADMIN_ALLOW_DOCKER=no`
