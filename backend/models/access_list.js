@@ -12,7 +12,7 @@ import User from "./user.js";
 
 Model.knex(db());
 
-const boolFields = ["satisfy_any", "pass_auth", "npmplus_enabled"];
+const boolFields = ["satisfy_any", "pass_auth", "npmplus_enabled", "npmplus_geo_bypass"];
 
 class AccessList extends Model {
 	$beforeInsert() {

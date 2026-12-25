@@ -113,6 +113,9 @@
 						"npmplus_enabled": {
 							"$ref": "../../../components/access-list-object.json#/properties/npmplus_enabled"
 						},
+						"npmplus_geo_bypass": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_geo_bypass"
+						},
 						"items": {
 							"$ref": "../../../common.json#/properties/access_items"
 						},

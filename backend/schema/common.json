@@ -161,6 +161,12 @@
 			"default": true,
 			"example": true
 		},
+		"npmplus_geo_bypass": {
+			"description": "Addresses of the allow rules of this access list skip the country check",
+			"type": "boolean",
+			"default": false,
+			"example": true
+		},
 		"npmplus_access_list_suspended": {
 			"description": "Ids of access lists of this host that are suspended for now",
 			"type": "array",

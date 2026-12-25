@@ -17,6 +17,7 @@ const fetchAccessList = (id) => {
 			npmplusGroup: "",
 			npmplusNotes: "",
 			npmplusEnabled: true,
+			npmplusGeoBypass: true,
 			items: [],
 			clients: [],
 		});

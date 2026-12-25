@@ -16,6 +16,7 @@ import {
 	toClientRows,
 	toItemRows,
 } from "src/components";
+import { HotteGeoBypassField } from "src/components/Form/HotteGeoBypassField";
 import { HotteSatisfyAnyNotice } from "src/components/Form/HotteSatisfyAnyNotice";
 import { useAccessList, useAccessLists, useGroupSuggestions, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
@@ -119,6 +120,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						npmplusGroup: data?.npmplusGroup,
 						npmplusNotes: data?.npmplusNotes,
 						npmplusEnabled: data?.npmplusEnabled ?? true,
+						npmplusGeoBypass: data?.npmplusGeoBypass ?? false,
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -281,6 +283,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 											</div>
 											<div className="tab-pane" id="tab-rules">
 												<AccessClientFields />
+												<HotteGeoBypassField />
 											</div>
 											<div className="tab-pane" id="tab-countries">
 												<AccessGeoFields disabled={!canManage} />

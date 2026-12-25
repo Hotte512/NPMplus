@@ -65,6 +65,17 @@ const internalProxyHostAccessList = {
 					: getGeoCountries(lists, "deny")),
 			],
 			npmplus_geo_status: first?.npmplus_geo_status,
+			// Hotte: allow rules of lists with npmplus_geo_bypass skip the country check
+			geo_bypass: [
+				...new Set(
+					lists
+						.filter((l) => l.npmplus_geo_bypass)
+						.flatMap((l) => l.clients || [])
+						.filter((c) => c.directive === "allow")
+						.map((c) => c.address?.trim())
+						.filter((address) => address && !["all", "unix:"].includes(address.toLowerCase())),
+				),
+			],
 		};
 	},
 
