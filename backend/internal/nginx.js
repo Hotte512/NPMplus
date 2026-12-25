@@ -174,6 +174,7 @@ const internalNginx = {
 					forward_upstream_name: host.acme_upstream_name,
 					forward_host: host.forward_host,
 					forward_port: host.npmplus_acme_passthrough_port,
+					zone_size: await utils.getZoneSize([{ host: host.forward_host }]),
 				});
 			}
 		}
