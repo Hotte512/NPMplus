@@ -6,6 +6,10 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 ## 2026-12-25
 
 ### Neu
+- **IP-Regeln auch aus gesperrten Ländern:** Neuer Schalter im Reiter „Regeln“ einer Zugriffsliste. Adressen aus ihren
+  „allow“-Regeln kommen dann auch durch, wenn ihr Land gesperrt ist, z. B. ein Dienst im Ausland mit festen Adressen.
+  Neue Listen haben ihn eingeschaltet, bestehende Listen bleiben unverändert (aus). Die Vorschau berücksichtigt ihn.
+- **Vorschau:** Neben jeder erlaubten Adresse steht der Name der Zugriffsliste, aus der sie kommt.
 - **Warnung bei Satisfy Any:** Wer Satisfy Any in einer Zugriffsliste umschaltet, sieht vor dem Speichern, welche Hosts
   die Liste nutzen und damit mit betroffen sind.
 - **Freigabekanal `hotte-stable`:** Neue Builds werden erst nach 3 Tagen als `hotte-stable` freigegeben, das

@@ -151,6 +151,13 @@ oder „Satisfy Any“ in der falschen Liste. Jede erlaubte Adresse aus den Rege
 den typischen Kombinationen (ganzes Land frei, nur eigene Netze, intern frei und extern Passwort, mit und ohne Länder). Die Vorschau ändert sich sofort beim Hinzufügen, Verschieben oder Aussetzen
 einer Liste.
 
+**Einzelne Adressen trotz Länderliste:** Im Reiter „Regeln“ gibt es den Schalter **„Diese Adressen auch aus
+gesperrten Ländern erlauben“**. Ist er an, umgehen die Adressen aus den „allow“-Regeln dieser Liste die Länderprüfung,
+z. B. die festen Adressen eines Dienstes im Ausland zusammen mit „Nur Deutschland“. „allow all“ und „deny“-Regeln sind
+nicht betroffen, die IP-Regeln selbst gelten weiter. Neue Listen haben den Schalter an; Listen, die es vor dieser
+Version schon gab, bleiben aus, damit nichts ungefragt gelockert wird. Steht das Heimnetz in einer solchen „allow“-Regel,
+braucht die Länderliste „Private IPs“ nicht mehr.
+
 #### Baukasten: mehrere kleine Listen
 
 Mehrere Listen an einem Host werden zu einer zusammengeführt: Benutzer, IP-Regeln und erlaubte Länder aller Listen
