@@ -23,7 +23,7 @@ import { useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 
-const menuGroups = [
+export const menuGroups = [
 	[
 		{
 			to: "/nginx/proxy-hosts",
@@ -130,7 +130,7 @@ const menuGroups = [
 	],
 ];
 
-const canView = (item, user) => {
+export const canView = (item, user) => {
 	if (item.goaccess) return user?.goaccess;
 	return hasPermission(item.permissionSection, item.permission, user?.permissions, user?.npmplusIsAdmin);
 };

@@ -10,6 +10,7 @@ import {
 	SiteMenu,
 	Unhealthy,
 } from "src/components";
+import { HotteSubMenu } from "src/components/HotteSubMenu";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
 import Access from "src/pages/Access";
@@ -56,6 +57,7 @@ function Router() {
 				<div>
 					<SiteHeader />
 					<SiteMenu />
+					<HotteSubMenu />
 				</div>
 				<SiteContainer>
 					<Suspense fallback={<LoadingPage noLogo />}>
