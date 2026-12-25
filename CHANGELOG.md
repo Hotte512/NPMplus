@@ -18,6 +18,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Unterseiten) zeigt ein Band unter dem Hauptmenü alle Seiten der Gruppe. Das Dropdown bleibt wie bisher.
 
 ### Geändert
+- Doku: Anleitung, wie Länder, Passwort und IP-Regeln in Zugriffslisten zusammenwirken, mit Beispiel „intern ohne
+  Passwort, extern mit Passwort, nur bestimmte Länder“.
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
 - Proxy-Host-Dialog: Auf breiten Bildschirmen (ab 1200 px) stehen die Optionen in zwei Spalten, auf kleineren wie
   bisher untereinander.
