@@ -254,6 +254,12 @@ CrowdSec ein, `install.sh --update` ergänzt ihn bei vorhandenen Installationen)
 - Filter nach Proxy-Host (Zugriffs- und Fehlerlog) und nach Text, Live-Aktualisierung.
 - Aus der Host-Liste führt der Menüpunkt **Logs** direkt zum Zugriffslog des Hosts.
 
+## Zweites Menüband
+
+Ist eine Seite einer Menügruppe mit Unterseiten offen (z. B. **Proxy Hosts**, **Upstreams**, **Zugriffslisten**),
+erscheint unter dem Hauptmenü ein zweites Band mit allen Seiten dieser Gruppe. Das Dropdown im Hauptmenü bleibt.
+Nur auf großen Bildschirmen; auf kleinen bleibt das ausklappbare Menü wie bisher.
+
 ## Versionsanzeige im Footer
 
 Der Footer zeigt die Hotte-Version (z. B. „Hotte 2026.12.16-1“: Build-Datum und Nummer des Builds an dem Tag) mit
