@@ -124,7 +124,9 @@ können andere Nutzer auch Domainnamen und Ziel-Host des Hosts nicht ändern.
 Eine Anfrage muss nacheinander durch zwei Prüfungen:
 
 1. **Länder** (Reiter „Länder“): kommt die Anfrage aus einem erlaubten Land? Wenn nicht, ist sie sofort gesperrt,
-   auch mit richtigem Passwort.
+   auch mit richtigem Passwort. Eine Whitelist **lässt aber niemanden zusätzlich rein**, sie schränkt nur ein: Hängen
+   am Host auch IP-Listen mit „alle anderen ablehnen“, scheitern andere Besucher aus diesen Ländern trotzdem an den
+   IP-Regeln. Soll ein ganzes Land ohne Passwort rein, bekommt der Host nur die Länderliste.
 2. **Zugang**: hier gibt es zwei Türen, die **IP-Tür** (Reiter „Regeln“, z. B. `allow 192.168.1.0/24`) und die
    **Passwort-Tür** (Reiter „Autorisierungen“).
    - **ohne „Satisfy Any“** müssen **beide** Türen aufgehen: richtige IP **und** Passwort. Von außen kommt dann
