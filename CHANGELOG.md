@@ -21,6 +21,8 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
   Startsperren von Upstream, bevor ein Image veröffentlicht wird.
 
 ### Behoben
+- **ⓘ-Hinweise in Dialogen zeigten nichts:** Seit dem Upstream-Umbau der Dialoge erschienen sie unsichtbar hinter
+  dem Dialog.
 - **Installer-Aufruf scheiterte mit „Argument list too long“:** Das Skript ist größer als ein einzelnes
   Befehlsargument sein darf. Die Anleitungen laden es jetzt erst herunter (`curl … -o /tmp/npmplus-install.sh &&
   bash /tmp/npmplus-install.sh`) statt `bash -c "$(curl …)"`.
