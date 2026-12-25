@@ -43,7 +43,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/
 **Vorhandener LXC oder VM** (Debian 12/13, Ubuntu 22.04/24.04) – als root ausführen:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && bash /tmp/npmplus-install.sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/get.sh)"
 ```
 
 Der Installer fragt, ob der **UniFi API Guard** und **CrowdSec** mit eingerichtet werden sollen, installiert bei

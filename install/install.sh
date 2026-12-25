@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # NPMplus · Hotte – Installer für Alpine 3.20+, Debian 12/13 und Ubuntu 22.04/24.04 (LXC oder VM), als root ausführen.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/install.sh -o /tmp/npmplus-install.sh && bash /tmp/npmplus-install.sh
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/Hotte512/NPMplus/claude/hotte-ci/install/get.sh)"
 #
 # Alpine bringt weder bash noch curl mit, dort vorher: apk add bash curl
 #
@@ -2553,8 +2553,93 @@ crontab_set_block() {
     return 0
 }
 
+# Befehl npmplus-hotte auf dem Host: Stand anzeigen, verfügbare Versionen, Kanal wählen und aktualisieren.
+# Ruft install.sh --update auf; der tägliche Cronjob bleibt davon unberührt.
+readonly HOTTE_CMD="/usr/local/bin/npmplus-hotte"
+install_update_command() {
+    if [[ "$DRY_RUN" == 1 ]]; then
+        printf '   [dry-run] %s schreiben (Befehl zum Anzeigen und Aktualisieren)\n' "$HOTTE_CMD"
+        return
+    fi
+    ensure_jq
+    sed "s#@COMPOSE_FILE@#$COMPOSE_FILE#" > "$HOTTE_CMD" << 'CMDEND'
+#!/usr/bin/env bash
+# npmplus-hotte – Stand von NPMplus · Hotte anzeigen und aktualisieren.
+# Geschrieben von install.sh, wird bei jedem Lauf ersetzt. Das tägliche automatische Update (Cronjob) bleibt.
+set -euo pipefail
+readonly REPO="Hotte512/NPMplus"
+readonly INSTALLER="https://raw.githubusercontent.com/$REPO/claude/hotte-ci/install/install.sh"
+readonly COMPOSE_FILE="@COMPOSE_FILE@"
+
+usage() {
+    cat << 'EOT'
+npmplus-hotte                 Stand und Versionen anzeigen, dann Kanal oder Version wählen und aktualisieren
+npmplus-hotte status          installierte Version und Kanal
+npmplus-hotte versions        verfügbare Versionen (stable, main und die letzten Builds)
+npmplus-hotte update [WAHL]   aktualisieren; WAHL: stable, main oder eine Version wie 2026.12.24-2
+                              (ohne WAHL: bisheriger Kanal)
+EOT
+}
+installed() {
+    docker exec npmplus cat /app/package.json 2> /dev/null | jq -r '.hotte.version // "unbekannt"' 2> /dev/null ||
+        echo "unbekannt (Container läuft nicht)"
+}
+channel() {
+    local c
+    c=$(grep -m1 '^# Optionen:' "$COMPOSE_FILE" 2> /dev/null | sed -n 's/.*CHANNEL=\([^ ]*\).*/\1/p')
+    echo "${c:-stable}"
+}
+tags() {
+    curl -fsS "https://api.github.com/repos/$REPO/git/matching-refs/tags/$1" |
+        jq -r --arg p "refs/tags/$1" '.[].ref | ltrimstr($p)' | sort -t- -k1,1 -k2,2n
+}
+status() {
+    echo "Installiert: $(installed)"
+    echo "Kanal:       $(channel)"
+}
+versions() {
+    local all stable
+    all=$(tags hotte-v) || { echo "Versionen nicht abrufbar (GitHub)." >&2; return 1; }
+    stable=$(tags hotte-stable-v | tail -n1)
+    echo "stable:      ${stable:-–}"
+    echo "main:        $(tail -n1 <<< "$all")"
+    echo "Letzte Builds:"
+    tail -n 8 <<< "$all" | sed 's/^/  /'
+}
+update() {
+    local want=${1:-$(channel)} tmp
+    [[ "$want" =~ ^(stable|main|v?[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+)$ ]] ||
+        { echo "Unbekannte Wahl: $want (stable, main oder eine Version)" >&2; return 1; }
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    curl -fsSL "$INSTALLER" -o "$tmp"
+    CHANNEL="$want" MODE=update bash "$tmp"
+}
+
+[[ $EUID -eq 0 ]] || { echo "Als root ausführen." >&2; exit 1; }
+case "${1:-}" in
+    status) status ;;
+    versions) versions ;;
+    update) update "${2:-}" ;;
+    -h | --help | help) usage ;;
+    "")
+        status
+        versions || true
+        echo
+        read -r -p "Kanal oder Version (stable, main, z. B. 2026.12.24-2; Enter = $(channel), q = abbrechen): " want
+        [[ "$want" == q ]] && exit 0
+        update "${want:-}"
+        ;;
+    *) usage >&2; exit 1 ;;
+esac
+CMDEND
+    chmod 0755 "$HOTTE_CMD"
+    ok "Befehl $HOTTE_CMD: Stand anzeigen und aktualisieren (npmplus-hotte --help)."
+}
+
 setup_cron() {
     local cmd where
+    install_update_command
     if [[ "$OS_FAMILY" == alpine ]]; then where=$CRONTAB_ALPINE; else where=$CRON_FILE; fi
     if [[ "$AUTO_UPDATE" != yes ]]; then
         if [[ "$OS_FAMILY" == alpine ]]; then
@@ -2809,7 +2894,7 @@ EOF
             "$([[ "$AUTO_OS_UPDATE" == yes ]] && echo " und Betriebssystem" || echo " (Betriebssystem nicht)")"
     fi
     # shellcheck disable=SC2016 # Befehl zum Abschreiben, nicht auswerten
-    printf 'Update manuell: install.sh --update bzw. das heruntergeladene install.sh mit MODE=update (Betriebssystem und Container)\n'
+    printf 'Update manuell: npmplus-hotte (zeigt Versionen und fragt nach Kanal) bzw. install.sh --update\n'
 }
 
 usage() {
