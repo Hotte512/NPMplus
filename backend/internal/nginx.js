@@ -6,6 +6,7 @@ import updateOcspStaples from "../lib/ocsp.js";
 import utils from "../lib/utils.js";
 import { nginx as logger } from "../logger.js";
 import { activeAccessLists } from "./hotte-access-list-switch.js";
+import hotteDnsRules from "./hotte-dns-rules.js";
 import internalProxyHostAccessList from "./proxy-host-access-list.js";
 
 const controlApi = new Client("http://localhost", { connect: { socketPath: "/run/nginx-control.sock" } });
@@ -265,6 +266,10 @@ const internalNginx = {
 				JSON.stringify(utils.assertNginxValue(toAsciiDomain(domain), true)),
 			);
 		}
+		await hotteDnsRules.ensureResolved([
+			...(host.access_lists || []),
+			...(host.locations || []).flatMap((location) => location.access_lists || []),
+		]);
 		if (host.npmplus_access_list_type === "custom") {
 			// note that there is access_lists -> an array in the correct order
 			// and access_list -> an object used in the config generation

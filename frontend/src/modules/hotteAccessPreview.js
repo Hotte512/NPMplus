@@ -12,7 +12,7 @@ const ipv4ToInt = (ip) => {
 
 const matches = (address, ip) => {
 	const a = address.trim().toLowerCase();
-	if (a === "all") return true;
+	if (a === "all" || a === ip.trim().toLowerCase()) return true;
 	const [net, bits = "32"] = a.split("/");
 	const n = ipv4ToInt(net);
 	const i = ipv4ToInt(ip);
@@ -72,6 +72,7 @@ const decide = (merged, visitor) => {
 
 // visitors: home network (an address of the first private allow rule, else 192.168.1.10), outside from an
 // allowed country (or any country without geoblocking) and outside from another country
+const isHostname = (address) => /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(address.trim());
 const isCgnat = (ip) => matches("100.64.0.0/10", ip);
 
 // a sample address inside an allow rule: the address itself, or .10 in a network
@@ -92,6 +93,11 @@ export function previewAccess(lists) {
 	const visitors = [];
 	for (const rule of merged.rules) {
 		if (rule.directive !== "allow" || rule.address === "all") continue;
+		if (isHostname(rule.address) && !visitors.some((v) => v.ip === rule.address.trim())) {
+			// Hotte: domain name (DynDNS), resolved by the backend; its current address counts as allowed
+			visitors.push({ key: "rule-hostname", ip: rule.address.trim(), list: rule.list, country: "XX" });
+			continue;
+		}
 		const ip = sampleIp(rule.address.trim());
 		if (ipv4ToInt(ip) === null || visitors.some((v) => v.ip === ip)) continue;
 		if (isPrivate(ip) || isCgnat(ip)) {

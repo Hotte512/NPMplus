@@ -6,6 +6,7 @@ import db from "./db.js";
 import internalCertificate from "./internal/certificate.js";
 import internalCrowdsecExceptions from "./internal/crowdsec-exceptions.js";
 import internalCrowdsecHelper from "./internal/crowdsec-helper.js";
+import hotteDnsRules from "./internal/hotte-dns-rules.js";
 import internalIpRanges from "./internal/ip_ranges.js";
 import internalNginx from "./internal/nginx.js";
 import internalUnifiDns from "./internal/unifi-dns.js";
@@ -31,6 +32,8 @@ async function appStart() {
 		void internalUnifiDns.syncAll();
 		await internalCrowdsecExceptions.startup();
 		await internalCrowdsecHelper.startup();
+		hotteDnsRules.initTimer();
+		void hotteDnsRules.refresh(true);
 		await internalNginx.reload();
 
 		await rm("/run/npmplus.sock", { force: true });

@@ -54,7 +54,7 @@ export function AccessClientFields({ name = "clients" }) {
 													type="text"
 													className="form-control"
 													autoComplete="off"
-													pattern="unix:|[0-9a-fA-F.:]+(/[0-9]{1,3})?"
+													pattern="unix:|[0-9a-fA-F.:]+(/[0-9]{1,3})?|([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}"
 													{...field}
 													placeholder={intl.formatMessage({
 														id: "access-list.rule-source.placeholder",

@@ -3,6 +3,7 @@ import errs from "../lib/error.js";
 import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import { activeAccessLists } from "./hotte-access-list-switch.js";
+import hotteDnsRules from "./hotte-dns-rules.js";
 
 const getMergedItems = (accessLists) => {
 	const seen = new Set();
@@ -47,10 +48,12 @@ const internalProxyHostAccessList = {
 				? { directive: "allow", address: "all" }
 				: { directive: "deny", address: "all" };
 
-		const specificRules = lists
-			.flatMap((l) => l.clients || [])
-			.filter((c) => c.address?.trim().toLowerCase() !== "all");
-		const clients = specificRules.length === 0 ? [] : [...specificRules, catchAll];
+		const notAll = (c) => c.address?.trim().toLowerCase() !== "all";
+		// Hotte: domain names are replaced by their current addresses; if a name has none, the catch-all
+		// still applies, so an unresolved name never opens the host
+		const hadSpecificRules = lists.some((l) => (l.clients || []).some(notAll));
+		const specificRules = lists.flatMap((l) => hotteDnsRules.expandClients(l.clients)).filter(notAll);
+		const clients = hadSpecificRules ? [...specificRules, catchAll] : [];
 		const hasWhitelist = lists.some((l) => l.npmplus_geo_mode === "allow");
 		return {
 			items: getMergedItems(lists),
@@ -70,7 +73,7 @@ const internalProxyHostAccessList = {
 				...new Set(
 					lists
 						.filter((l) => l.npmplus_geo_bypass)
-						.flatMap((l) => l.clients || [])
+						.flatMap((l) => hotteDnsRules.expandClients(l.clients))
 						.filter((c) => c.directive === "allow")
 						.map((c) => c.address?.trim())
 						.filter((address) => address && !["all", "unix:"].includes(address.toLowerCase())),

@@ -361,6 +361,12 @@
 								"$ref": "#/properties/address"
 							},
 							{
+								"description": "Hotte: domain name, resolved regularly (e.g. DynDNS)",
+								"type": "string",
+								"maxLength": 253,
+								"pattern": "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$"
+							},
+							{
 								"enum": ["all", "unix:"]
 							}
 						]
