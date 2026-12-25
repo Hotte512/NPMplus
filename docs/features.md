@@ -174,7 +174,8 @@ aktuellen Adressen ein; ändert sich eine, werden die betroffenen Hosts neu gesc
 IP-Wechsel kann es also bis zu 5 Minuten (plus die DNS-Cache-Zeit des Anbieters) dauern, bis der Zugang wieder geht.
 Ist ein Name nicht auflösbar, bleibt seine letzte Adresse; ohne jede Adresse greift das abschließende „deny all“, der
 Host wird also nie versehentlich geöffnet. Der DynDNS-Zugang sollte gut geschützt sein: Wer den Eintrag ändern kann,
-bekommt Zugriff. Die Vorschau zeigt solche Regeln als „Aktuelle Adresse von …“.
+bekommt Zugriff. Im Reiter „Regeln“ steht unter einer solchen Regel die aktuelle Adresse und wann zuletzt geprüft wurde
+(bei einem Fehler als Warnung); die Vorschau zeigt sie als „Aktuelle Adresse von …“.
 
 **Einzelne Adressen trotz Länderliste:** Im Reiter „Regeln“ gibt es den Schalter **„Diese Adressen auch aus
 gesperrten Ländern erlauben“**. Ist er an, umgehen die Adressen aus den „allow“-Regeln dieser Liste die Länderprüfung,

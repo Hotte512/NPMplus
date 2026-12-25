@@ -12,6 +12,7 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 - **Vorschau:** Neben jeder erlaubten Adresse steht der Name der Zugriffsliste, aus der sie kommt.
 - **Domainnamen in Zugriffslisten:** Regeln können statt einer IP einen Domainnamen enthalten, z. B. eine
   DynDNS-Adresse. Er wird alle 5 Minuten neu aufgelöst, die Hosts werden bei einer Änderung automatisch angepasst.
+  Im Reiter „Regeln“ stehen die aktuelle Adresse und die letzte Prüfung, dazu ein Hinweis, dass Hostnamen gehen.
 - **Lokales DNS auch mit Pi-hole und AdGuard Home:** Die lokalen DNS-Einträge der Proxy-Hosts können statt auf einem
   UniFi-Gateway auch auf einem Pi-hole (ab v6) oder AdGuard Home angelegt werden (Einstellungen › Lokales DNS ›
   DNS-Server). Bestehende UniFi-Einstellungen bleiben unverändert.
