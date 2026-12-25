@@ -1,0 +1,7 @@
+# Startsperren von NPMplus, die von Daten unter /data abhängen und für bestehende Installationen geklärt sind
+# (vom Installer migriert oder unkritisch). Eine Zeile je Bedingung, genau wie in rootfs/usr/local/bin/*.sh.
+# Siehe tools/start-blockers.sh.
+if [ ! -d /data ]; then
+if [ -s /tmp/env.sha512sum ] && [ "$(cat /tmp/env.sha512sum)" != "$(sha512sum < /data/.env)" ]; then
+# GeoIP-Datenbanken unter /data/geoip, install.sh --update verschiebt sie (migrate_geoip_paths, 12/2026)
+if [ -n "$(find /data/etc/goaccess/geoip /data/goaccess/geoip -name "*.mmdb" 2> /dev/null)" ]; then

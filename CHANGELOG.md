@@ -15,6 +15,13 @@ Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https:
 
 ### Geändert
 - Vorhandene Installationen wechseln beim nächsten `install.sh --update` auf den Kanal `stable`.
+- Der Starttest im Build prüft auch ein Update von der vorigen Version auf denselben Daten und stoppt bei neuen
+  Startsperren von Upstream, bevor ein Image veröffentlicht wird.
+
+### Behoben
+- **NPMplus startete nach dem Update nicht** (Oberfläche nicht erreichbar, im Browser „Failed to fetch dynamically
+  imported module“), wenn GeoIP-Datenbanken noch unter `/opt/npmplus/goaccess/geoip` lagen. Upstream erwartet sie
+  jetzt unter `/opt/npmplus/geoip`. `install.sh --update` verschiebt sie und passt den Pfad von `geoipupdate` an.
 
 ## 2026-12-24
 

@@ -48,10 +48,15 @@ Workflow `.github/workflows/hotte-sync.yml`, Konfiguration in `hotte-sync.env`, 
   hat (nächtliche Prüfung mit `apk list -u`), damit Sicherheits-Fixes der Pakete innerhalb eines Tages ankommen.
 - **`BASE=release`**: setzt die Feature-Commits mit `tools/hotte-replay.sh` auf das neueste Upstream-Release. Klappt
   das nicht, wird ein Issue angelegt und das letzte Image bleibt.
-- **Starttest:** Das neue Image startet mit leerem `/data` (`tools/smoke-test.sh`), muss „healthy“ werden, `/api`
+- **Starttest:** Erst startet das zuletzt veröffentlichte `hotte-main` mit leerem `/data`, danach das neue Image auf
+  denselben Daten (Update-Test, `tools/smoke-test.sh` mit `SMOKE_PREV_IMAGE`). Das neue muss „healthy“ werden, `/api`
   beantworten und die eigenen Routen laden (`/api/crowdsec/status` usw. antworten ohne Anmeldung mit 401). Erst dann
   wird es veröffentlicht, sonst bleibt das letzte Image und ein Issue wird angelegt. Lokal:
   `tools/smoke-test.sh <image>` (Docker nötig; hinter einem TLS-Proxy dessen CA per `SMOKE_DOCKER_ARGS` mitgeben).
+- **Startsperren:** NPMplus hält beim Start an (`sleep inf`), wenn es Daten an einem veralteten Ort findet, z. B.
+  GeoIP-Datenbanken unter `/data/goaccess/geoip`. `tools/start-blockers.sh` sucht vor dem Starttest solche Sperren
+  (Bedingung erwähnt `/data`). Eine neue stoppt den Build mit Issue: erst `install.sh --update` die Daten umziehen
+  lassen, dann die Zeile in `tools/start-blockers.known` eintragen.
 - Ergebnis: `ghcr.io/hotte512/npmplus:hotte-main`, `:hotte-<tree-hash>` und `:hotte-v<version>`.
 - **Freigabe `hotte-stable`** (Job `promote-stable`, nachts nach dem Build und manuell, `tools/hotte-promote.sh`):
   Die neueste Version, die mindestens 3 Tage alt ist, wird per `docker buildx imagetools create` (ohne Neubau, gleicher

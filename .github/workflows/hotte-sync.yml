@@ -135,7 +135,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! ci/tools/smoke-test.sh npmplus-hotte:test; then
+          # neue Startsperren für vorhandene Daten (NPMplus hält an, bis von Hand umgezogen): erst im Installer migrieren
+          if blockers="$(ci/tools/start-blockers.sh src)"; then :; else
+            title="Hotte sync: new start blocker for existing data"
+            echo "::error::new start blocker: $blockers"
+            if [ "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q length)" = "0" ]; then
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+                --body "$(printf 'NPMplus would stop at startup for existing installations with this data (`sleep inf`):\n\n```\n%s\n```\n\nMigrate it in install/install.sh (--update), then add the line to tools/start-blockers.known. The image was not published. Run: %s' "$blockers" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")" \
+                || echo "::warning::could not open an issue (issues disabled?)"
+            fi
+            exit 1
+          fi
+          # Update-Test: das zuletzt veröffentlichte Image legt /data an, das neue muss darauf starten
+          prev="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/npmplus:hotte-main"
+          docker pull -q "$prev" > /dev/null 2>&1 || prev=""
+          if ! SMOKE_PREV_IMAGE="$prev" ci/tools/smoke-test.sh npmplus-hotte:test; then
             title="Hotte sync: image failed the smoke test"
             if [ "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q length)" = "0" ]; then
               gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
