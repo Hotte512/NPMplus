@@ -1,0 +1,17 @@
+/* Hotte: Optionen im Proxy-Host-Dialog ab 1200 px in zwei Spalten, darunter wie bisher untereinander */
+@media (min-width: 1200px) {
+	.hotte-options-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		column-gap: 2.5rem;
+	}
+	.divide-y.hotte-options-grid > :not(template) {
+		padding-top: 1rem !important;
+		padding-bottom: 1rem !important;
+		border-top: var(--tblr-border-width) var(--tblr-border-style) var(--tblr-border-color-translucent) !important;
+	}
+	.divide-y.hotte-options-grid > :not(template):nth-child(-n + 2) {
+		border-top: 0 !important;
+		padding-top: 0 !important;
+	}
+}

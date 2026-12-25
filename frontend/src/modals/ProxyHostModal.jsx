@@ -42,6 +42,7 @@ import {
 	validateUpstreamUrl,
 } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
+import "./ProxyHostModal.hotte.css";
 
 const requestBufferingTitle = ({ npmplusDisableCrowdsecAppsec, forwardScheme }) => {
 	if (!npmplusDisableCrowdsecAppsec && ["http", "https"].includes(forwardScheme)) {
@@ -408,7 +409,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 													<h4 className="py-2">
 														<T id="options" />
 													</h4>
-													<div className="divide-y">
+													<div className="divide-y hotte-options-grid">
 														<div>
 															<label
 																className="row cursor-pointer"
