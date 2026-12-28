@@ -32,7 +32,7 @@ There is a one-line installer for Proxmox LXC with optional CrowdSec and UniFi A
 | Certificates | DNS challenge via http.net, restricted to allowed zones |
 | Logs | Log viewer for nginx, Certbot and NPMplus logs; API keys are masked in the log |
 | UI | Hotte logo, Hotte version and channel in the footer with update hint, second menu bar for sub pages |
-| Installation | Installer for Proxmox LXC and existing Debian/Ubuntu systems, optionally with CrowdSec and UniFi API Guard; `npmplus-hotte` command for updates, channel and versions |
+| Installation | Installer for Proxmox LXC and existing Debian/Ubuntu systems, optionally with CrowdSec and UniFi API Guard; `npmplus-hotte` command for updates, channel, versions, backup and rollback |
 | Updates | Anonymous usage count (can be turned off, see below) |
 | Updates | Channels `stable` (released after 3 days) and `main`, nightly update, upstream report with security hints |
 
@@ -88,11 +88,16 @@ to a **release base**. Background: [docs/development.md](docs/development.md) (G
 
 ## Updates
 
-The installer can set up a daily update. Manually:
+The installer can set up a daily update. Manually, choosing channel or version:
 
 ```bash
-docker compose -f /opt/npmplus-hotte/compose.yaml pull && docker compose -f /opt/npmplus-hotte/compose.yaml up -d && docker image prune -f
+npmplus-hotte
 ```
+
+**Backup and rollback:** before every update `npmplus-hotte` backs up the NPMplus data and the `compose.yaml` (the
+daily update only when there is a new image; the last 5 are kept). If something goes wrong, `npmplus-hotte rollback`
+returns to the data and version from before. Details (German):
+[docs/installation.md](docs/installation.md#sicherung-und-zurückrollen).
 
 ## Anonymous usage count
 

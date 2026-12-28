@@ -2511,7 +2511,8 @@ os_upgrade_cmd() {
 # also die letzten Läufe erhalten. Kein „%“ im Befehl: cron (Debian) macht daraus einen Zeilenumbruch.
 cron_command() {
     local log=$UPDATE_LOG
-    local cmd="docker compose -f $COMPOSE_FILE pull -q && docker compose -f $COMPOSE_FILE up -d && docker image prune -f > /dev/null"
+    # npmplus-hotte auto-update: pull, Sicherung bei neuem Image, up -d, prune
+    local cmd="$HOTTE_CMD auto-update"
     if [[ "${AUTO_OS_UPDATE:-no}" == yes ]]; then
         cmd="{ $(os_upgrade_cmd); } || echo \"Betriebssystem-Update fehlgeschlagen (Exit \$?)\"; $cmd"
     fi
@@ -2562,6 +2563,8 @@ install_update_command() {
         return
     fi
     ensure_jq
+    # GNU tar für die Sicherungen (busybox tar kennt --exclude nicht zuverlässig)
+    [[ "$(tar --version 2> /dev/null)" == *'GNU tar'* ]] || pkg_install tar
     sed "s#@COMPOSE_FILE@#$COMPOSE_FILE#" > "$HOTTE_CMD" << 'CMDEND'
 #!/usr/bin/env bash
 # npmplus-hotte – Stand von NPMplus · Hotte anzeigen und aktualisieren.
@@ -2577,9 +2580,137 @@ npmplus-hotte                 Stand und Versionen anzeigen, dann Kanal oder Vers
 npmplus-hotte status          installierte Version und Kanal
 npmplus-hotte versions        verfügbare Versionen (stable, main und die letzten Builds)
 npmplus-hotte update [WAHL]   aktualisieren; WAHL: stable, main oder eine Version wie 2026.12.24-2
-                              (ohne WAHL: bisheriger Kanal)
+                              (ohne WAHL: bisheriger Kanal), vorher wird gesichert
+npmplus-hotte backup          Daten von NPMplus und compose.yaml sichern (NPMplus hält dafür kurz an)
+npmplus-hotte backups         vorhandene Sicherungen anzeigen
+npmplus-hotte rollback [NR]   auf eine Sicherung zurück: Daten, compose.yaml und die Version von damals
+                              (fest eingestellt, zurück zum Kanal mit: npmplus-hotte update stable)
+Sicherungen liegen in backups/ neben der compose.yaml, die letzten 5 bleiben (HOTTE_BACKUP_KEEP=…).
+Nicht gesichert: Logs, Caches, GeoIP-Datenbanken und die Daten der anderen Dienste.
 EOT
 }
+readonly BACKUP_DIR="${COMPOSE_FILE%/*}/backups"
+readonly KEEP="${HOTTE_BACKUP_KEEP:-5}"
+# nicht gesichert (groß oder wiederherstellbar); beim Zurückrollen aus dem aktuellen Stand übernommen
+readonly SKIP=(nginx/logs nginx/temp geoip goaccess/data npmplus/gravatar)
+
+dc() { docker compose -f "$COMPOSE_FILE" --project-directory "${COMPOSE_FILE%/*}" "$@"; }
+data_dir() { dc config --format json | jq -r '[.services.npmplus.volumes[]? | select(.target == "/data") | .source][0] // empty'; }
+image_ref() { dc config --format json | jq -r '.services.npmplus.image // empty'; }
+version_of() { sed -n 's/^version=//p' "$1/info" 2> /dev/null; }
+list() { find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '20*' 2> /dev/null | sort -r; }
+prune() {
+    local old
+    mapfile -t old < <(list | tail -n +$((KEEP + 1)))
+    ((${#old[@]} == 0)) || rm -rf "${old[@]}"
+}
+backup() {
+    local reason=${1:-von Hand} data ts dir ver running=0 ex=() p
+    data=$(data_dir)
+    [[ -n "$data" && -d "$data" ]] || { echo "Datenverzeichnis von NPMplus nicht gefunden." >&2; return 1; }
+    ts=$(date +%Y%m%d-%H%M%S)
+    dir="$BACKUP_DIR/$ts"
+    ver=$(docker exec npmplus cat /app/package.json 2> /dev/null | jq -r '.hotte.version // empty' 2> /dev/null || true)
+    for p in "${SKIP[@]}"; do ex+=("--exclude=./$p"); done
+    mkdir -p "$BACKUP_DIR" && chmod 700 "$BACKUP_DIR" && mkdir "$dir"
+    [[ "$(docker inspect -f '{{.State.Running}}' npmplus 2> /dev/null)" == true ]] && running=1
+    echo "Sichere NPMplus ($reason, Version ${ver:-unbekannt}) nach $dir …"
+    # angehalten, damit Datenbank und Zertifikate zusammenpassen; dauert meist nur Sekunden
+    ((running)) && docker stop -t 30 npmplus > /dev/null
+    if ! tar -C "$data" "${ex[@]}" -czf "$dir/data.tar.gz" .; then
+        ((running)) && docker start npmplus > /dev/null
+        rm -rf "$dir"
+        echo "Sicherung fehlgeschlagen (Platz frei?)." >&2
+        return 1
+    fi
+    ((running)) && docker start npmplus > /dev/null
+    cp "$COMPOSE_FILE" "$dir/compose.yaml"
+    printf 'date=%s\nversion=%s\nreason=%s\n' "$(date '+%F %T')" "$ver" "$reason" > "$dir/info"
+    chmod -R go= "$dir"
+    echo "Gesichert: $(du -sh "$dir" | cut -f1)"
+    [[ "${2:-}" == keep ]] || prune
+}
+backups() {
+    local d i=0
+    while IFS= read -r d; do
+        i=$((i + 1))
+        printf '%2d  %s  Version %-14s %s\n' "$i" "$(sed -n 's/^date=//p' "$d/info")" "$(version_of "$d" | sed 's/^$/unbekannt/')" \
+            "$(sed -n 's/^reason=//p' "$d/info")"
+    done < <(list)
+    ((i)) || echo "Keine Sicherungen in $BACKUP_DIR."
+}
+# tägliches automatisches Update (Cronjob): Sicherung nur, wenn es wirklich ein neues Image gibt
+auto_update() {
+    local ref new old
+    dc pull -q
+    ref=$(image_ref)
+    new=$(docker image inspect -f '{{.Id}}' "$ref" 2> /dev/null || true)
+    old=$(docker inspect -f '{{.Image}}' npmplus 2> /dev/null || true)
+    if [[ -n "$new" && "$new" != "$old" ]]; then backup "vor automatischem Update" || echo "Update ohne Sicherung." >&2; fi
+    dc up -d
+    docker image prune -f > /dev/null
+}
+rollback() {
+    local pick=${1:-} all d ver data old p ok
+    mapfile -t all < <(list)
+    ((${#all[@]})) || { echo "Keine Sicherungen in $BACKUP_DIR." >&2; return 1; }
+    if [[ -z "$pick" ]]; then
+        backups
+        read -r -p "Zurück auf Sicherung Nr. (Enter = 1, q = abbrechen): " pick
+        [[ "$pick" == q ]] && return 0
+        pick=${pick:-1}
+    fi
+    if ! [[ "$pick" =~ ^[0-9]+$ ]] || ((pick < 1 || pick > ${#all[@]})); then
+        echo "Keine Sicherung Nr. $pick (npmplus-hotte backups)." >&2
+        return 1
+    fi
+    d=${all[pick - 1]}
+    ver=$(version_of "$d")
+    data=$(data_dir)
+    [[ -f "$d/data.tar.gz" && -f "$d/compose.yaml" && -n "$data" ]] || { echo "Sicherung $d unvollständig." >&2; return 1; }
+    echo "Zurück auf die Sicherung vom $(sed -n 's/^date=//p' "$d/info"), Version ${ver:-unbekannt}."
+    echo "Was seitdem in NPMplus geändert wurde, geht verloren; der jetzige Stand wird vorher gesichert."
+    read -r -p "Fortfahren? (j/N) " ok
+    [[ "$ok" =~ ^[jJyY]$ ]] || return 0
+    backup "vor Zurückrollen" keep
+    dc stop npmplus
+    old="$data.rollback-$(date +%Y%m%d-%H%M%S)"
+    mv "$data" "$old"
+    mkdir -p "$data"
+    if ! tar -C "$data" -xzf "$d/data.tar.gz"; then
+        rm -rf "$data"
+        mv "$old" "$data"
+        dc start npmplus
+        echo "Entpacken fehlgeschlagen, alter Stand bleibt." >&2
+        return 1
+    fi
+    for p in "${SKIP[@]}"; do
+        [[ -e "$old/$p" ]] || continue
+        mkdir -p "$(dirname "$data/$p")"
+        rm -rf "${data:?}/$p"
+        mv "$old/$p" "$data/$p"
+    done
+    cp "$COMPOSE_FILE" "$COMPOSE_FILE.vor-rollback"
+    cp "$d/compose.yaml" "$COMPOSE_FILE"
+    # die Version von damals fest einstellen, sonst holt das nächtliche Update gleich wieder die neueste
+    if [[ "$ver" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$ ]]; then
+        sed -i -E "s#(ghcr\.io/hotte512/npmplus:)hotte-[A-Za-z0-9.-]+#\1hotte-v$ver#; s#(HOTTE_CHANNEL=)[^\" ]*#\1$ver#" "$COMPOSE_FILE"
+        if grep -q '^# Optionen:.*CHANNEL=' "$COMPOSE_FILE"; then
+            sed -i -E "/^# Optionen:/s#CHANNEL=[^ ]*#CHANNEL=$ver#" "$COMPOSE_FILE"
+        else
+            sed -i -E "/^# Optionen:/s#\$# CHANNEL=$ver#" "$COMPOSE_FILE"
+        fi
+    else
+        echo "Version der Sicherung unbekannt: das Image bleibt wie in der damaligen compose.yaml." >&2
+    fi
+    dc pull -q npmplus
+    dc up -d
+    rm -rf "$old"
+    prune
+    echo "Zurückgerollt auf ${ver:-den Stand vom $(sed -n 's/^date=//p' "$d/info")}${ver:+ (fest eingestellt)}."
+    echo "Zurück zu den Updates: npmplus-hotte update stable (oder main)."
+}
+
 installed() {
     docker exec npmplus cat /app/package.json 2> /dev/null | jq -r '.hotte.version // "unbekannt"' 2> /dev/null ||
         echo "unbekannt (Container läuft nicht)"
@@ -2613,6 +2744,7 @@ update() {
     tmp=$(mktemp)
     trap 'rm -f "$tmp"' EXIT
     curl -fsSL "$INSTALLER" -o "$tmp"
+    # die Sicherung vor dem Update macht der Installer (install.sh --update)
     CHANNEL="$want" MODE=update bash "$tmp"
 }
 
@@ -2621,6 +2753,10 @@ case "${1:-}" in
     status) status ;;
     versions) versions ;;
     update) update "${2:-}" ;;
+    backup) backup ;;
+    backups) backups ;;
+    rollback) rollback "${2:-}" ;;
+    auto-update) auto_update ;;
     -h | --help | help) usage ;;
     "")
         status
@@ -2769,6 +2905,13 @@ update_mode() {
             DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o Dpkg::Options::=--force-confdef \
                 -o Dpkg::Options::=--force-confold
         fi
+    fi
+    install_update_command
+    if [[ "$DRY_RUN" == 1 ]]; then
+        printf '   [dry-run] %s backup (Daten und compose.yaml vor dem Update)\n' "$HOTTE_CMD"
+    elif [[ "${HOTTE_BACKUP:-yes}" != no ]]; then
+        info "Sichere den jetzigen Stand (zurück mit: npmplus-hotte rollback)"
+        "$HOTTE_CMD" backup || warn "Sicherung fehlgeschlagen, Update läuft ohne Sicherung weiter."
     fi
     update_compose
     refresh_cron
