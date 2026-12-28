@@ -270,7 +270,7 @@ auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository b
   `compose.yaml` wird vorher als `compose.yaml.bak-<Datum>` gesichert, Daten bleiben. Abgewählte Dienste werden gestoppt und entfernt, ihre
   Daten unter `/opt/…` bleiben.
 - **Automatische Updates** (`AUTO_UPDATE=yes`) aktualisieren nur die **Container** (neue Images, Neustart, alte
-  Images löschen). Das Betriebssystem bleibt unverändert, außer mit `AUTO_OS_UPDATE=yes`: dann läuft vorher
+  Images löschen); gibt es ein neues NPMplus-Image, wird vorher gesichert (siehe unten). Das Betriebssystem bleibt unverändert, außer mit `AUTO_OS_UPDATE=yes`: dann läuft vorher
   `apk -U upgrade` bzw. `apt-get upgrade` (ohne Neustart; ein neuer Kernel bzw. Docker-Dienst wirkt erst nach
   einem Neustart des Containers).
   Was dabei passiert ist, steht in `/var/log/npmplus-hotte-update.log` (je Lauf ein Abschnitt `=== Update <Zeit>` bis
@@ -305,6 +305,35 @@ auf eine bestimmte Version zurück (Versionen: Tags `hotte-v…` im Repository b
   (Alpine: den Block `# >>> npmplus-hotte` … `# <<< npmplus-hotte` aus `/etc/crontabs/root` löschen);
   wer auch die Daten löschen will: `rm -rf /opt/npmplus /opt/unifi-api-guard /opt/crowdsec /opt/npmplus-hotte`.
   Beim Proxmox-LXC reicht `pct stop <CTID> && pct destroy <CTID>`.
+
+
+## Sicherung und Zurückrollen
+
+Vor jedem Update legt `npmplus-hotte` eine Sicherung an: bei `npmplus-hotte update` und `install.sh --update` immer
+(abschaltbar mit `HOTTE_BACKUP=no`), beim täglichen automatischen Update nur, wenn es wirklich ein neues
+NPMplus-Image gibt.
+
+- **Was gesichert wird:** das Datenverzeichnis von NPMplus (Datenbank, Konfigurationen, Zertifikate, Schlüssel) und
+  die `compose.yaml`, dazu die Version. NPMplus hält dafür kurz an, damit Datenbank und Zertifikate zusammenpassen.
+- **Nicht gesichert:** Logs, Caches, GeoIP-Datenbanken und die Daten der anderen Dienste (CrowdSec, Guard).
+- **Wo:** `/opt/npmplus-hotte/backups/<Datum-Zeit>/`, nur für root lesbar, denn sie enthalten Zertifikate und
+  Schlüssel. Die letzten 5 bleiben (`HOTTE_BACKUP_KEEP=…`).
+
+```bash
+npmplus-hotte backups        # vorhandene Sicherungen
+npmplus-hotte backup         # jetzt sichern
+npmplus-hotte rollback       # Sicherung wählen und zurück
+npmplus-hotte rollback 1     # direkt auf die neueste
+```
+
+Beim Zurückrollen sichert `npmplus-hotte` zuerst den jetzigen Stand, stellt dann Daten und `compose.yaml` der
+Sicherung wieder her und holt **die Version von damals**. Diese Version bleibt fest eingestellt, damit das nächtliche
+Update sie nicht gleich wieder ersetzt; die bisherige `compose.yaml` liegt als `compose.yaml.vor-rollback` daneben.
+Was seit der Sicherung in NPMplus geändert wurde, geht verloren. Zurück zu den Updates:
+
+```bash
+npmplus-hotte update stable
+```
 
 ## Fehlersuche
 

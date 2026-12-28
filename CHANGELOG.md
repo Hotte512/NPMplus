@@ -3,9 +3,19 @@
 Alle Änderungen an NPMplus · Hotte. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Einträge nach Datum. Upstream-Änderungen stehen im [NPMplus-Repository](https://github.com/ZoeyVid/NPMplus).
 
+## 2026-12-28
+
+### Neu
+- **Sicherung und Zurückrollen:** Vor jedem Update sichert `npmplus-hotte` die Daten von NPMplus und die
+  `compose.yaml`, das tägliche Update nur bei einem neuen Image. Mit `npmplus-hotte rollback` geht es zurück auf Daten
+  und Version von vorher. Die letzten 5 Sicherungen bleiben. Kommt auf bestehende Installationen mit dem nächsten
+  `npmplus-hotte update`.
+
 ## 2026-12-25
 
 ### Neu
+- **Footer:** Installationen ohne festgelegten Kanal (installiert vor den Kanälen) zeigen „Empfohlen: auf stable
+  wechseln“; wechseln mit `npmplus-hotte update stable`.
 - **Anonyme Nutzungszählung:** Einmal am Tag lädt NPMplus eine 1-Byte-Datei von GitHub, damit die Zahl der
   Installationen grob sichtbar wird. Es werden keine Daten gesendet. Standard an, abschalten unter Einstellungen ›
   Hotte oder mit `HOTTE_USAGE_PING=false`. Der Installer weist darauf hin, Details in der README.

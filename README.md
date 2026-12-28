@@ -33,7 +33,7 @@ Nginx Proxy Manager) mit zusätzlichen Funktionen für Homelab und UniFi-Netze. 
 | Zertifikate | DNS-Challenge über http.net, beschränkt auf erlaubte Zonen |
 | Logs | Log-Viewer für nginx-, Certbot- und NPMplus-Logs, API-Keys werden im Log maskiert |
 | Oberfläche | Hotte-Logo, Hotte-Version und Kanal im Footer mit Update-Hinweis, zweites Menüband für Unterseiten |
-| Installation | Installer für Proxmox-LXC und vorhandene Debian/Ubuntu-Systeme, optional mit CrowdSec und UniFi API Guard; Befehl `npmplus-hotte` für Updates, Kanal und Versionen |
+| Installation | Installer für Proxmox-LXC und vorhandene Debian/Ubuntu-Systeme, optional mit CrowdSec und UniFi API Guard; Befehl `npmplus-hotte` für Updates, Kanal, Versionen, Sicherung und Zurückrollen |
 | Updates | Anonyme Nutzungszählung (abschaltbar, siehe unten) |
 | Updates | Kanäle `stable` (nach 3 Tagen freigegeben) und `main`, nächtliches Update, Upstream-Bericht mit Sicherheits-Hinweisen |
 
@@ -87,11 +87,16 @@ wird auf **Release-Basis** umgestellt. Hintergrund: [docs/development.md](docs/d
 
 ## Updates
 
-Der Installer kann ein tägliches Update einrichten. Von Hand:
+Der Installer kann ein tägliches Update einrichten. Von Hand, mit Auswahl von Kanal oder Version:
 
 ```bash
-docker compose -f /opt/npmplus-hotte/compose.yaml pull && docker compose -f /opt/npmplus-hotte/compose.yaml up -d && docker image prune -f
+npmplus-hotte
 ```
+
+**Sicherung und Zurückrollen:** Vor jedem Update sichert `npmplus-hotte` die Daten von NPMplus und die
+`compose.yaml` (das tägliche Update nur, wenn es ein neues Image gibt; die letzten 5 bleiben). Klappt etwas nicht,
+geht es mit `npmplus-hotte rollback` zurück auf Daten und Version von vorher. Details:
+[docs/installation.md](docs/installation.md#sicherung-und-zurückrollen).
 
 ## Anonyme Nutzungszählung
 
